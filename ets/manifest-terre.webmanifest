@@ -1,0 +1,28 @@
+{
+ "name": "ETS Command",
+ "short_name": "ETS",
+ "lang": "fr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#F8F8F8",
+ "theme_color": "#F8F8F8",
+ "icons": [
+  {
+   "src": "icon-terre-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-terre-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-terre-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
