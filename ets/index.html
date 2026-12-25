@@ -245,6 +245,41 @@ button:active{transform:scale(.97)}
 .logo{position:relative;padding:0;border:0;background:none;line-height:0;flex:none;cursor:pointer}.logo i{position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);font:600 11px/17px system-ui;font-style:normal;color:#2B2B2F}
 .sitev{position:fixed;inset:0;z-index:99;background:#fff;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0)}.sitev header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid #e6e6e6;background:#F8F8F8}.sitev button{font:inherit;min-height:44px;padding:0 14px;border-radius:6px;border:0;background:#2B2B2F;color:#fff}.sitev span{font-size:11.5px;color:#66666E;text-align:right}.sitev iframe{flex:1;border:0;width:100%}
 .icons{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.icons button{text-align:center;font:inherit;font-size:12px;color:inherit;background:none;border:2px solid transparent;border-radius:17px;padding:8px 2px;cursor:pointer}.icons button[aria-pressed=true]{border-color:var(--accent);background:#fff}.icons img{width:64px;height:64px;display:block;margin:0 auto 6px;border-radius:15px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+/* ---------- style « verre » : translucide sur les surfaces fixes seulement (fluide sur un Android modeste) ----------
+   Sans flou géré, ou avec transparence réduite : surfaces pleines, mêmes formes. Retirer ce bloc rend l'ancien style. */
+:root{--glass:#fff;--glass-strong:#fff;--rim:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.55);--float:0 10px 32px rgba(32,44,43,.14),0 1px 3px rgba(32,44,43,.08);--blur:blur(0px)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:rgba(255,255,255,.62);--glass-strong:rgba(255,255,255,.86);--blur:blur(14px) saturate(1.8)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--glass:#fff!important;--glass-strong:#fff!important;--blur:none!important}}
+#app{background:radial-gradient(70% 42% at 100% 0,color-mix(in srgb,var(--accent) 36%,transparent),transparent 70%),radial-gradient(75% 45% at 0 62%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 70%),radial-gradient(60% 34% at 100% 100%,rgba(206,184,150,.22),transparent 70%),var(--bg)}
+.card,.seg,.slide,.acts button{box-shadow:0 1px 2px rgba(32,44,43,.04),0 8px 26px rgba(32,44,43,.06),inset 0 0 0 1px rgba(255,255,255,.7)}
+.nav,.round,.fl,.chat,.pop,.wide .side,.pill,.seg,.phonebtn.show{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.nav{background:var(--glass);box-shadow:var(--float),var(--rim);height:64px}
+.nav button.on{background:rgba(124,140,138,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.wide .side{background:var(--glass);box-shadow:var(--float),var(--rim)}
+.side button.on{background:rgba(124,140,138,.16)}
+.round,.fl,.pill,.seg{background:var(--glass);box-shadow:var(--float),var(--rim)}
+.fl.wa{background:var(--accent-ink)}
+.bot{background:rgba(22,23,28,.86);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--float),inset 0 1px 0 rgba(255,255,255,.25)}
+.head,.top{background:linear-gradient(color-mix(in srgb,var(--bg) 82%,transparent) 62%,transparent)}
+.head{isolation:isolate}
+.head::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.wide .head{background:none}.wide .head::before{display:none}
+.chat,.pop{background:var(--glass-strong);box-shadow:0 24px 60px rgba(32,44,43,.24),var(--rim)}
+.chat{border-radius:28px}.pop{border-radius:26px}
+.toast{background:rgba(22,23,28,.9);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:99px;box-shadow:var(--float)}
+.veil{background:rgba(24,30,30,.22);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+/* sobriété : moins de traits, saisie arrondie, mouvements doux */
+.item{border-bottom-color:rgba(0,0,0,.045)}.kv{border-bottom-color:rgba(0,0,0,.045)}
+.tag{border:0;background:rgba(124,140,138,.12);border-radius:99px;padding:4px 10px}
+.filters button{border-radius:99px;padding:9px 14px;background:rgba(124,140,138,.13)}.filters button.on{background:#000}
+#app input:not([type=file]),#app textarea,#app select,.search button,.band button{border:1px solid rgba(0,0,0,.12);border-radius:24px;background-color:var(--glass-strong);box-shadow:inset 0 1px 2px rgba(0,0,0,.04)}
+#app textarea{border-radius:20px}
+#app .search input,#app .band input{font-style:normal;padding:0 20px}
+#app .search button{background:var(--accent);border:0;width:48px;border-radius:50%}
+.cta{border-radius:99px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 16px rgba(32,44,43,.14)}
+.sugg button{background:var(--glass)}
+button{transition:transform .28s cubic-bezier(.2,.9,.25,1.25),background-color .25s ease,color .25s ease,box-shadow .25s ease}
+.side button.logo{display:inline-block;padding:0;border-radius:0}
 </style>
 </head>
 <body>
