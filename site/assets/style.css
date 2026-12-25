@@ -100,6 +100,8 @@ fieldset:focus{outline:0;box-shadow:none}
 /* Contrat */
 .nuit{background:var(--encre);color:#d3d7d9;border-radius:30px;width:min(1280px,100vw - 2*max(var(--g) - 10px,10px));margin-inline:auto;padding:clamp(30px,4vw,56px) clamp(12px,3.2vw,46px)}
 .nuit :is(h2){color:#fff}.nuit>.tetiere{padding-inline:6px}
+.conseil{margin-bottom:18px;border-radius:17px;background:rgba(255,255,255,.07)}.conseil summary{display:flex;align-items:center;min-height:52px;padding:8px 20px;cursor:pointer;color:#fff}
+.conseil>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px;padding:8px 20px 20px}.conseil .ch label{color:#d3d7d9}.conseil .avis{grid-column:1/-1;color:#fff}
 .regl{display:flex;flex-wrap:wrap;gap:18px 24px;margin-bottom:18px;align-items:flex-end}
 .regl fieldset{margin:0;flex:1 1 300px}.regl fieldset+fieldset{flex-grow:.6;flex-basis:220px}
 .regl :is(legend,.lab){font-size:15px;font-weight:400;color:#d3d7d9;margin:0 0 9px 6px;display:block}
@@ -155,7 +157,7 @@ fieldset{border:0;padding:0;margin:0 0 30px}legend{padding:0;font-weight:500;fon
 .ch :is(input,select,textarea),.dire input{width:100%;min-height:50px;padding:12px 14px;font:inherit;font-size:16px;color:var(--encre);background:#fff;border:1px solid #85868e;border-radius:7px}
 .ch textarea{min-height:120px;resize:vertical}
 .paire{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
-.esp{margin-top:20px}.err{color:#B3301F;font-weight:400;font-size:15px}
+.esp{margin-top:20px}.ch [aria-invalid=true]{border:2px solid #B3301F}.err{color:#B3301F;font-weight:400;font-size:15px}
 .aide{font-size:15px;margin-bottom:20px}.piege{position:absolute;left:-9999px}
 .bas-f{display:flex;align-items:center;justify-content:space-between;gap:16px}.bas-f .btn{margin-left:auto}
 .lien-b{min-height:48px;padding:0 6px;background:none;border:0;font:400 16px Lexend,system-ui,sans-serif;color:var(--encre);cursor:pointer}
@@ -231,12 +233,12 @@ details[open]>summary::after{rotate:225deg}
 
 /* Habits de saison */
 .vue .deco{position:absolute;inset:0;pointer-events:none}:where(.deco g[data-s]){display:none}
-[data-saison=noel] [data-s=noel],[data-saison=nouvelan] [data-s=nouvelan],[data-saison=printemps] [data-s=printemps],[data-saison=ete] [data-s=ete],[data-saison=automne] [data-s=automne]{display:inline}
+[data-saison=noel] [data-s=noel],[data-saison=nouvelan] [data-s=nouvelan],[data-saison=valentin] [data-s=valentin],[data-saison=printemps] [data-s=printemps],[data-saison=ete] [data-s=ete],[data-saison=automne] [data-s=automne]{display:inline}
 [data-saison=nouvelan] .hero>div{background:#1E2129}
 .hero>div{position:relative}.chute{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .chute i{position:absolute;top:-24px;width:9px;height:9px;border-radius:50%;background:#fff;opacity:.75;animation:chute 12s linear infinite}
 [data-saison=nouvelan] .chute i{width:6px;height:12px;border-radius:2px;background:#E9C46A}[data-saison=nouvelan] .chute i:nth-child(3n){background:#F2B8C6}
-[data-saison=printemps] .chute i{width:12px;height:9px;border-radius:80% 0 80% 0;background:#F2B8C6}
+[data-saison=valentin] .chute i{border-radius:80% 0 80% 0;background:#F2B8C6}[data-saison=printemps] .chute i{width:12px;height:9px;border-radius:80% 0 80% 0;background:#F2B8C6}
 [data-saison=automne] .chute i{width:16px;height:12px;border-radius:85% 0 85% 0;background:#D99A4E}[data-saison=automne] .chute i:nth-child(odd){background:#C4763A}
 @keyframes chute{to{transform:translate(50px,900px) rotate(300deg)}}
 .lum{animation:lum 2.1s ease-in-out infinite}@keyframes lum{50%{opacity:.45}}
@@ -273,6 +275,7 @@ details[open]>summary::after{rotate:225deg}
  .barre{top:auto;bottom:max(12px,env(safe-area-inset-bottom));left:50%;width:min(440px,100vw - 24px)}
  .barre a{flex:1 1 auto;padding:0 7px;font-size:11.5px}
  body:has(#devis :is(input:not([type=checkbox],[type=radio]),textarea,select):focus) .barre{display:none}
+ .flot:not(.bas) .wa{opacity:0;visibility:hidden}
  .aide-b{top:12px;bottom:auto;right:var(--g);z-index:21;width:46px;min-height:46px;padding:0;justify-content:center;background:#fff;color:var(--encre);box-shadow:var(--ombre);position:fixed}
  .aide-b span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .aide-b::after{content:"";position:absolute;top:11px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--accent);border:1.5px solid #fff}
@@ -290,7 +293,7 @@ details[open]>summary::after{rotate:225deg}
 }
 @media(max-width:600px){
  .vue a span{font-size:14px;padding:12px}
- .cases,.paire{grid-template-columns:minmax(0,1fr)}
+ .cases,.paire,.conseil>div{grid-template-columns:minmax(0,1fr)}
  .hero .actions .btn,.tete-p .btn,.suite .btn{width:100%}
  .etapes{grid-template-columns:minmax(0,1fr)}.etapes li{display:grid;grid-template-columns:34px 1fr;gap:0 16px}.etapes li::before{grid-row:1/3;margin:0}
  .regl fieldset,.regl>div,.regl select{width:100%;flex-basis:100%}.seg :is(span,button){padding:6px 8px}

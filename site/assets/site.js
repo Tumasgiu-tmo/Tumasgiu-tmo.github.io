@@ -69,6 +69,12 @@
     $('.tarif', k).textContent = pr.length ? pr.map(([v, t]) => t + ' : ' + v + ' / mois').join('  ·  ') : 'Prix fixé après la visite, selon la surface.';
   };
   k.addEventListener('change', dessiner); dessiner();
+  // Aide au choix : elle règle la formule et la durée, le visiteur garde la main.
+  $('.conseil').addEventListener('change', () => {
+    const [vie, haie, net] = ['vie', 'haie', 'net'].map(x => +$('#q-' + x).value), pts = vie + haie + net * 1.5, c = pts >= 4.5 ? 'prestige' : pts >= 2 ? 'residence' : 'essentiel', six = vie === 0;
+    $(`[name=cf][value=${c}]`).checked = true; $(`[name=cd][value="${six ? 6 : 12}"]`).checked = true; dessiner();
+    $('.avis').textContent = 'Essayez ' + K.f[c].n + ' sur ' + (six ? 6 : 12) + '\u00a0mois : c’est réglé juste en dessous. Un point de départ, pas un verdict. On ajuste avec vous à la visite.';
+  });
   $('#prendre').addEventListener('click', () => {
     const { f: c, six, m } = etatC(), e = f.elements;
     e.formule.value = K.f[c].n; e.rythme.value = 'Contrat de ' + (six ? 6 : 12) + '\u00a0mois'; $('[data-cle=jardin][type=checkbox]').checked = true; $('[data-cle=terrasse][type=checkbox]').checked = true;
@@ -83,10 +89,16 @@
   const jour = new Date(); f.elements.date_visite.min = [jour.getFullYear(), jour.getMonth() + 1, jour.getDate()].map(x => String(x).padStart(2, '0')).join('-');
   const lire = () => {
     const d = new FormData(f), g = k => val(d.get(k));
-    return [['Lieu', g('lieu')], ['Prestations', d.getAll('prestation').join(', ')], ['Formule jardin', g('formule')], ['Surface', g('surface')], ['Suivi envisagé', g('rythme')], ['Début souhaité', g('debut')], ['Commune', g('commune')], ['Précisions', g('message')], ['Nom', g('nom')], ['Téléphone', g('tel')], ['E-mail', g('mail')], ['Visite souhaitée', g('date_visite').split('-').reverse().join('/')], ['Connu par', g('origine')], ['Photos', photos().map(x => x.name).join(', ')]].filter(x => x[1]);
+    return [['Lieu', g('lieu')], ['Prestations', d.getAll('prestation').join(', ')], ['Type de bien', g('bien')], ['Sol', g('sol')], ['Formule jardin', g('formule')], ['Surface', g('surface')], ['Suivi envisagé', g('rythme')], ['Début souhaité', g('debut')], ['Commune', g('commune')], ['Précisions', g('message')], ['Nom', g('nom')], ['Téléphone', g('tel')], ['E-mail', g('mail')], ['Visite souhaitée', g('date_visite').split('-').reverse().join('/')], ['Connu par', g('origine')], ['Photos', photos().map(x => x.name).join(', ')]].filter(x => x[1]);
   };
-  function recap()  { const l = lire(), dl = $('.recap dl'); dl.replaceChildren(...l.flatMap(([a, b]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; return [t, d]; })); $('#rien').hidden = l.length > 0; }
-  f.addEventListener('input', recap); recap();
+  function recap()  { selon(); const l = lire(), dl = $('.recap dl'); dl.replaceChildren(...l.flatMap(([a, b]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; return [t, d]; })); $('#rien').hidden = l.length > 0; }
+  // Une question ne s'affiche, et ne part, que si la prestation la concerne.
+  const selon = () => { const p = $$('[data-cle][type=checkbox]:checked', f).map(x => x.dataset.cle); $$('[data-si]', f).forEach(b => { const vu = b.dataset.si.split(' ').some(x => p.includes(x)); b.hidden = !vu; $('select', b).disabled = !vu; }); };
+  // Brouillon : gardé dans l'onglet, sans les photos ni le champ piège. Rien dans l'aperçu.
+  const garderB = v => { if (R.apercu) return; try { return v === undefined ? JSON.parse(sessionStorage.getItem('ets-demande')) : v ? sessionStorage.setItem('ets-demande', JSON.stringify(v)) : sessionStorage.removeItem('ets-demande'); } catch { /* stockage refusé : la page marche sans */ } };
+  const reprendre = b => (b || []).forEach(([k, v]) => { const e = f.elements[k]; if (!e) return; if (k === 'prestation') { const c = $$('[name=prestation]', f).find(x => x.value === v); if (c) c.checked = true; } else e.value = v; });
+  reprendre(garderB());
+  f.addEventListener('input', () => garderB([...new FormData(f)].filter(([k, v]) => typeof v === 'string' && v && k !== '_gotcha'))); f.addEventListener('input', recap); recap();
   const mode = R.apercu ? 'essai' : val(F.adresse) ? 'envoi' : val(C.email) ? 'mail' : 'copie';
   const envoyer = $('#envoyer'), dernier = { envoi: 'Envoyer ma demande', mail: 'Préparer mon e-mail', copie: 'Copier ma demande', essai: 'Essayer l’envoi' }[mode];
   // La demande se remplit en trois étapes. Sans JavaScript, tout reste visible.
@@ -118,7 +130,14 @@
   // Les photos partent avec le formulaire, si le service d'envoi les accepte.
   const avecPhotos = mode === 'essai' || (mode === 'envoi' && /^oui$/i.test(val(F.photos)));
   $('#bloc-photos').hidden = !avecPhotos; $('#photos-mail').hidden = mode !== 'mail';
-  const erreur = (id, t) => { const e = $('#e-' + id); e.textContent = t; e.hidden = !t; };
+  const erreur = (id, t) => { const e = $('#e-' + id); e.textContent = t; e.hidden = !t; const c = f.elements[id]; if (c?.setAttribute) t ? c.setAttribute('aria-invalid', 'true') : c.removeAttribute('aria-invalid'); };
+  // Le message dit ce qui cloche, pas seulement que ça cloche.
+  const fauteMail = v => !v || /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(v) ? '' : /\s/.test(v) ? 'Il y a une espace dans cette adresse e-mail.' : !v.includes('@') ? 'Il manque le @ dans cette adresse e-mail.' : /@.+@/.test(v) ? 'Il y a deux @ dans cette adresse e-mail.' : 'Il manque la fin de cette adresse e-mail, comme .fr ou .com.';
+  const fauteTel = v => { const n = v.replace(/\D/g, '').length; return !v ? '' : /[a-z@]/i.test(v) ? 'Ce champ attend un numéro de téléphone.' : n < 8 ? 'Il manque des chiffres à ce numéro.' : n > 15 ? 'Il y a trop de chiffres dans ce numéro.' : ''; };
+  const controle = { mail: fauteMail, tel: fauteTel };
+  Object.entries(controle).forEach(([k, t]) => { const e = f.elements[k]; e.addEventListener('blur', () => erreur(k, t(val(e.value)))); });
+  // Une erreur corrigée s'efface tout de suite.
+  f.addEventListener('input', ({ target: { name, value } }) => { const e = name && $('#e-' + name); if (e && !e.hidden && !(controle[name] ? controle[name](val(value)) : name === 'photos' || !val(value))) erreur(name, ''); if ((name === 'tel' || name === 'mail') && val(value)) erreur('joindre', ''); });
   f.addEventListener('submit', async e => {
     e.preventDefault();
     const d = new FormData(f), fautes = [];
@@ -128,7 +147,7 @@
     test(2, 'nom', !val(d.get('nom')), 'Indiquez votre nom. « Portail bleu », ça marche moins bien au téléphone.', f.elements.nom);
     test(2, 'commune', !val(d.get('commune')), 'Indiquez la commune du terrain. La plaine est longue.', f.elements.commune);
     test(2, 'joindre', !val(d.get('tel')) && !val(d.get('mail')), 'Laissez un téléphone ou un e-mail. Le pigeon voyageur est en congé.', f.elements.tel);
-    test(2, 'mail', val(d.get('mail')) && !/^\S+@\S+\.\S+$/.test(val(d.get('mail'))), 'Il manque un bout à cette adresse e-mail.', f.elements.mail);
+    for (const k of ['tel', 'mail']) { const t = controle[k](val(d.get(k))); test(2, k, t, t, f.elements[k]); }
     if (fautes.length) { etat.textContent = ''; fautes[0].focus(); return; }
     if (etape < champs.length - 1) { aller(etape + 1, true); return; }
     const txt = 'Demande de visite et de devis (sans réservation)\n\n' + lire().map(([a, b]) => a + ' : ' + b).join('\n');
@@ -147,9 +166,9 @@
         const r = await fetch(val(F.adresse), { method: 'POST', headers: { Accept: 'application/json' }, body: d });
         if (!r.ok) throw r.status;
         const suite = await r.json().catch(() => ({}));
-        f.reset(); f.elements.debut.value = ''; recap(); aller(0); f.classList.add('fini'); $('#encore').hidden = false;
+        f.reset(); garderB(null); f.elements.debut.value = ''; recap(); aller(0); f.classList.add('fini'); $('#encore').hidden = false;
         etat.textContent = 'Votre demande est bien envoyée. Les mauvaises herbes ne se doutent de rien. Ce n’est pas encore une réservation : nous vous rappelons pour convenir d’une date.' + (suite.confirmation ? ' Un e-mail de confirmation vient de partir.' : ''); f.scrollIntoView();
-      } catch (x) { etat.textContent = x === 429 ? 'Plusieurs demandes sont déjà parties d’ici. Réessayez dans une heure : votre saisie est conservée.' : 'L’envoi n’a pas abouti. Vérifiez votre connexion et réessayez : votre saisie est conservée.'; }
+      } catch (x) { etat.textContent = x === 429 ? 'Plusieurs demandes sont déjà parties d’ici. Réessayez un peu plus tard : votre saisie est conservée.' : 'L’envoi n’a pas abouti. Vérifiez votre connexion et réessayez : votre saisie est conservée.'; }
       b.disabled = false; f.classList.remove('part');
     } else if (mode === 'mail') {
       location.href = 'mailto:' + val(C.email) + '?subject=' + encodeURIComponent('Demande de visite') + '&body=' + encodeURIComponent(txt.replace(/\n/g, '\r\n'));
