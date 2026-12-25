@@ -108,7 +108,7 @@
     etape = n;
     champs.forEach((c, i) => { c.hidden = i !== n; });
     pas.forEach((l, i) => { l.classList.toggle('fait', i < n); i === n ? l.setAttribute('aria-current', 'step') : l.removeAttribute('aria-current'); });
-    $('#avant').hidden = !n; envoyer.textContent = n === champs.length - 1 ? dernier : 'Suivant'; etat.textContent = '';
+    $('#avant').hidden = !n; envoyer.textContent = n === champs.length - 1 ? dernier : 'Suivant\u00a0: ' + ['le rythme', 'vous joindre'][n]; etat.textContent = '';
     if (focus) { champs[n].focus({ preventScroll: true }); if (f.getBoundingClientRect().top < 0) f.scrollIntoView(); }
   };
   $('.pas').hidden = false; aller(0);

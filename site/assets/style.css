@@ -37,7 +37,9 @@ fieldset:focus{outline:0;box-shadow:none}
 .logo span{display:grid;font-weight:700;font-size:20px;line-height:1;letter-spacing:.04em}
 .logo small{color:inherit;font-weight:400;font-size:9.5px;letter-spacing:.2em;margin-top:4px}
 .rond{display:grid;place-items:center;width:46px;height:46px;flex:none;border:0;border-radius:50%;background:#fff;color:var(--encre);box-shadow:var(--ombre);cursor:pointer}
-.barre{position:fixed;z-index:20;top:10px;left:50%;translate:-50%;display:flex;padding:4px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-radius:99px;box-shadow:0 6px 28px rgba(22,23,28,.11)}
+.barre{position:fixed;z-index:20;top:10px;left:50%;translate:-50%;display:flex;padding:4px;background:rgba(255,255,255,.96);border-radius:99px;box-shadow:0 6px 28px rgba(22,23,28,.11)}
+/* Effet verre : la barre seulement, et jamais si le visiteur a demandé moins de transparence. */
+@supports(backdrop-filter:blur(1px)){@media not (prefers-reduced-transparency:reduce){.barre{background:rgba(255,255,255,.8);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 6px 28px rgba(22,23,28,.13),inset 0 0 0 1px rgba(255,255,255,.65)}}}
 .barre a{display:grid;justify-items:center;align-content:center;gap:3px;height:56px;padding:0 18px;border-radius:99px;font-size:12px;font-weight:400;line-height:1.2;text-decoration:none;color:var(--encre);transition:background .2s}
 .barre a:hover{background:#f3f3f4}.barre a[aria-current]{background:#EAEAEB;color:var(--accent-f);font-weight:500}
 
@@ -100,6 +102,7 @@ fieldset:focus{outline:0;box-shadow:none}
 /* Contrat */
 .nuit{background:var(--encre);color:#d3d7d9;border-radius:30px;width:min(1280px,100vw - 2*max(var(--g) - 10px,10px));margin-inline:auto;padding:clamp(30px,4vw,56px) clamp(12px,3.2vw,46px)}
 .nuit :is(h2){color:#fff}.nuit>.tetiere{padding-inline:6px}
+.gages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px}.gages li{display:flex;gap:12px}.gages .ico{color:var(--accent-f)}.gages b{color:var(--encre)}.gages p{font-size:15px;line-height:1.4;margin-top:3px}[aria-label="Nos engagements"]{padding-bottom:0}
 .conseil{margin-bottom:18px;border-radius:17px;background:rgba(255,255,255,.07)}.conseil summary{display:flex;align-items:center;min-height:52px;padding:8px 20px;cursor:pointer;color:#fff}
 .conseil>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px;padding:8px 20px 20px}.conseil .ch label{color:#d3d7d9}.conseil .avis{grid-column:1/-1;color:#fff}
 .regl{display:flex;flex-wrap:wrap;gap:18px 24px;margin-bottom:18px;align-items:flex-end}
@@ -282,7 +285,7 @@ details[open]>summary::after{rotate:225deg}
  .robot{margin:auto auto 10px;height:min(620px,100dvh - 30px)}
  .hero>div{grid-template-columns:minmax(0,1fr);min-height:0}.hero .texte{padding:32px 22px 0}.hero .lead{max-width:none}
  .vue{width:104%;margin:4px -2% 28px}
- .tetiere,.tete-p,.devis,.duo{grid-template-columns:minmax(0,1fr)}
+ .tetiere,.tete-p,.devis,.duo{grid-template-columns:minmax(0,1fr)}.gages{grid-template-columns:repeat(2,minmax(0,1fr))}
  .tete-p>div:last-child{padding:4px 8px 10px}
  .etapes{grid-template-columns:repeat(2,minmax(0,1fr))}
  .defile,.trois{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--g));padding:6px var(--g) 26px;scroll-padding-inline:var(--g);scrollbar-width:none;gap:12px}
@@ -293,6 +296,7 @@ details[open]>summary::after{rotate:225deg}
 }
 @media(max-width:600px){
  .vue a span{font-size:14px;padding:12px}
+ .gages li{flex-direction:column;gap:6px}
  .cases,.paire,.conseil>div{grid-template-columns:minmax(0,1fr)}
  .hero .actions .btn,.tete-p .btn,.suite .btn{width:100%}
  .etapes{grid-template-columns:minmax(0,1fr)}.etapes li{display:grid;grid-template-columns:34px 1fr;gap:0 16px}.etapes li::before{grid-row:1/3;margin:0}
