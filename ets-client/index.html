@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://hxzyaxvzvqxmbsxsxdbr.supabase.co wss://hxzyaxvzvqxmbsxsxdbr.supabase.co; base-uri 'none'; form-action 'self'">
-<meta name="theme-color" content="#eef2ef">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://hxzyaxvzvqxmbsxsxdbr.supabase.co; connect-src 'self' https://hxzyaxvzvqxmbsxsxdbr.supabase.co wss://hxzyaxvzvqxmbsxsxdbr.supabase.co; base-uri 'none'; form-action 'self'">
+<meta name="theme-color" content="#E9EDF4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ETS Client">
 <title>ETS Client</title>
@@ -12,9 +12,11 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ouverture/ouverture.css">
 </head>
 <body>
 <div id="app"></div>
+<script src="ouverture/ouverture.js"></script>
 <script src="supabase.js"></script>
 <script src="reglages.js"></script>
 <script src="saisons.js"></script>

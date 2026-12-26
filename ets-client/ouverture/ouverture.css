@@ -1,0 +1,26 @@
+/* ETS : ouverture animée du logo. Voir LISEZMOI.md */
+@font-face{font-family:"Inter ETS";src:url(../lexend.woff2) format("woff2");font-weight:100 900;font-display:block}
+.ouv{position:fixed;inset:0;z-index:10000;overflow:hidden;color:#fff;cursor:default;user-select:none;-webkit-user-select:none;--ouv-fonce:47,63,90;--ouv-principal:70,89,122;--ouv-clair:169,185,209;--l:clamp(84px,min(11vw,16.5vh),148px)}
+.ouv-fond{position:absolute;inset:0;background:#030304}
+.ouv-relief{position:absolute;inset:0;width:100%;height:100%;opacity:0;will-change:opacity}
+.ouv-vif{will-change:clip-path,opacity}
+.ouv-ombre{position:absolute;inset:0;background:radial-gradient(75vmax 62vmax at 50% 44%,rgba(3,3,4,.30) 0%,rgba(3,3,4,0) 30%,rgba(3,3,4,.55) 72%,rgba(3,3,4,.92) 100%)}
+.ouv-lueur{position:absolute;left:50%;top:44%;width:calc(var(--l)*4.6);height:calc(var(--l)*4.6);margin:calc(var(--l)*-2.3);background:radial-gradient(closest-side,rgba(var(--ouv-clair),.24),rgba(var(--ouv-principal),.16) 45%,transparent);opacity:0;will-change:transform,opacity}
+.ouv-trait{position:absolute;left:50%;top:44%;width:120vmax;height:26px;margin:-13px 0 0 -60vmax;background:linear-gradient(90deg,transparent 22%,#eef4ff 50%,transparent 78%) center/100% 2px no-repeat,radial-gradient(closest-side,rgba(var(--ouv-clair),.6),rgba(var(--ouv-principal),.3) 55%,transparent);opacity:0;will-change:transform,opacity}
+.ouv-onde{position:absolute;left:50%;top:44%;width:calc(var(--l)*1.3);height:calc(var(--l)*1.448);margin:calc(var(--l)*-.724) calc(var(--l)*-.65);opacity:0;will-change:transform,opacity}
+.ouv-logo{position:absolute;left:50%;top:44%;width:var(--l);height:calc(var(--l)*1.1136);margin:calc(var(--l)*-.5568) calc(var(--l)*-.5);will-change:transform,opacity}
+.ouv svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block;will-change:transform,opacity}
+.ouv-nom{position:absolute;left:0;right:0;top:calc(44% + var(--l)*.80);display:flex;justify-content:center;gap:.52em;font:600 clamp(15px,calc(var(--l)*.158),23px)/1.2 "Inter ETS","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;will-change:opacity}
+.ouv-nom span{display:inline-flex;overflow:hidden;padding:.08em .02em}
+.ouv-nom span+span{font-weight:300;color:#d3d7de}
+.ouv-nom i{font-style:normal;display:block;padding:0 .085em;will-change:transform}
+.ouv-barre{position:absolute;left:50%;top:calc(44% + var(--l)*1.16);width:calc(var(--l)*.92);height:2px;margin-left:calc(var(--l)*-.46);border-radius:2px;overflow:hidden;background:rgba(255,255,255,.12);opacity:0;will-change:opacity}
+.ouv-barre b{position:absolute;inset:0;width:38%;border-radius:2px;background:linear-gradient(90deg,transparent,rgb(var(--ouv-clair)),transparent);will-change:transform}
+/* arrivée de l'écran derrière l'ouverture */
+@keyframes ouv-arrive{from{opacity:0;transform:translateY(22px) scale(.985)}}
+.ouv-entree :is(.etsc-haut,.etsc-nav,.etsc-bandeau,.panneau,.b-porte form){animation:ouv-arrive .62s cubic-bezier(.2,.8,.25,1) both}
+.ouv-entree .etsc-nav{animation-delay:.07s}.ouv-entree .etsc-bandeau{animation-delay:.14s}
+.ouv-entree .panneau{animation-delay:.22s}.ouv-entree .grille>:nth-child(2) .panneau,.ouv-entree .grille>.panneau:nth-child(2){animation-delay:.29s}
+.ouv-entree .grille>:nth-child(3) .panneau,.ouv-entree .grille>.panneau:nth-child(3){animation-delay:.36s}
+.ouv-attente :is(.etsc-haut,.etsc-nav,.etsc-bandeau,.panneau,.b-porte form){opacity:0}
+@media(prefers-reduced-motion:reduce){.ouv-entree *{animation:none!important}}
