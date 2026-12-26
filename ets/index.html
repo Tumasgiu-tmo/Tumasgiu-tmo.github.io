@@ -564,7 +564,7 @@ setTimeout(()=>{if(!seen&&theme()&&!S.view&&S.tab==='home'&&!S.bot){seen=true;S.
 <script>
 /* Mode serveur : actif seulement si window.ETS (serveur.js) est chargé. Sans lui, rien ne change. */
 if(window.ETS)(()=>{
-let me=null,booting=true,stale=false,people=[],ann=[],coupons=[],statuts=[],team=[],journal=[],signup=false,form={err:'',busy:false,who:'',made:null,ask:false,msg:''};
+let me=null,booting=true,stale=false,people=[],ann=[],coupons=[],statuts=[],team=[],journal=[],asks=[],signup=false,form={err:'',busy:false,who:'',made:null,ask:false,msg:''};
 /* aucun nom de statut ici : libellés et droits viennent du serveur, pour le compte connecté seulement */
 const CACHE='etsc-cache',offline=e=>!navigator.onLine||/^Pas de connexion/.test(e?.message||''),lu=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
  PEND='etsc-attente',has=d=>!!me?.droits?.includes(d),isClient=()=>me?.espace==='client',manage=()=>['statuts.attribuer','planifier','annoncer','personnes.gerer','coupons.gerer','journal.lire'].some(has),staff=()=>!['client','invite'].includes(me?.espace),canEdit=j=>!!j&&!isClient()&&j.qui===me.id,ADDR={},timers={};
@@ -586,9 +586,9 @@ function apply(list){const openId=jobs[S.job]?.id;
 async function photos(){const refs=R.flatMap(r=>[...r.av,...r.ap]).filter(x=>!ADDR[x]||Date.now()-ADDR[x].t>3e6);if(!refs.length)return;
  const u=await ETS.adressesPhotos(refs),t=Date.now();for(const k in u)ADDR[k]={u:u[k],t};}
 async function load_(){const g=gen,[pa,an]=await Promise.all([isClient()?ETS.mesPassages().then(l=>l.map(x=>({...x,done:x.termine}))):staff()?ETS.passages():[],ETS.annonces()]);
- let cl=[],pe=[],co=[],st=[],tm=[],jo=[];if(has('clients.lire'))cl=await ETS.clients();if(has('personnes.lire'))pe=await ETS.personnes();if(has('statuts.attribuer')){st=await ETS.statuts();tm=await ETS.equipe()}if(has('journal.lire'))jo=await ETS.journal();if(isClient())co=await ETS.coupons();if(g!==gen)return;
+ let cl=[],pe=[],co=[],st=[],tm=[],jo=[],de=[];if(has('clients.lire')){cl=await ETS.clients();de=await ETS.demandes()}if(has('personnes.lire'))pe=await ETS.personnes();if(has('statuts.attribuer')){st=await ETS.statuts();tm=await ETS.equipe()}if(has('journal.lire'))jo=await ETS.journal();if(isClient())co=await ETS.coupons();if(g!==gen)return;
  stale=false;const d={u:me,pa,an,cl,co};try{localStorage.setItem(CACHE,JSON.stringify(d))}catch(e){}
- people=pe;statuts=st;team=tm;journal=jo;show(d);
+ people=pe;statuts=st;team=tm;journal=jo;asks=de;show(d);
  await photos().catch(()=>{})}
 /* dernières données lues : affichage commun au réseau et à la copie hors ligne */
 function show({pa,an,cl,co}){apply(pa);ann=an;coupons=co;
@@ -636,7 +636,7 @@ V.visit=()=>{const i=S.job,j=jobs[i],x=R[i];if(!j)return V.home();return head('P
 const jobEdit=V.job;V.job=()=>canEdit(jobs[S.job])?jobEdit():V.visit();
 V.home=()=>{if(isClient())return clientHome();const all=jobs.map((_,i)=>i),today=all.filter(i=>jobs[i].day===0),late=all.filter(i=>jobs[i].day<0&&!R[i].done),next=all.filter(i=>jobs[i].day>0&&!R[i].done),done=today.filter(i=>R[i].done).length;
  const tile=(icon,label,view)=>`<button class="card pad" data-a="view" data-v="${view}" style="text-align:left">${ic(icon)}<span style="display:block;margin-top:10px">${label}</span></button>`;
- const tools=[manage()&&tile('team','Gestion','board'),has('passages.tous')&&tile('check','Suivi CRM','crm')].filter(Boolean);
+ const tools=[manage()&&tile('team','Gestion','board'),has('passages.tous')&&tile('check','Suivi CRM','crm'),has('clients.lire')&&tile('doc',asksLabel(),'asks')].filter(Boolean);
  return head('Accueil')+topWho()+`<p class="hello">${!staff()?'Bienvenue dans l’équipe.':today.length?done===today.length?'Journée bouclée. Le balai peut souffler.':`${today.length-done} passage(s) à faire aujourd’hui.`:'Rien au planning aujourd’hui.'}</p><div class="cols"><section>${seasonCard()}${annCards()}${tools.length?`<h2>Outils</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${tools.join('')}</div>`:''}</section>
  <section>${staff()?`<h2>Aujourd’hui</h2>${list(today,'Aucun passage aujourd’hui.')}${late.length?`<h2>En retard</h2>${list(late,'')}`:''}<h2>À venir</h2>${list(next.slice(0,6),'Rien de prévu.')}`:''}</section></div>`};
 /* noms et textes venus du serveur : toujours échappés */
@@ -656,9 +656,14 @@ V.board=()=>{if(!manage())return V.home();const l=roster(),id=who(),p=l.find(x=>
  ${has('coupons.gerer')?`<h2>Lui offrir un coupon</h2><div class="card pad">${field('k-t','Titre','maxlength="80"')}${field('k-x','Détail','maxlength="200"')}${field('k-c','Code','maxlength="20" autocapitalize="characters"')}${field('k-e','Valable jusqu’au','type="date"')}<button class="cta" data-a="coupon">Créer le coupon</button></div>`:''}`:''}
  ${has('personnes.gerer')?`<h2>Créer un compte</h2><div class="card pad">${form.made?`<p role="status">Compte créé pour <b>${esc(form.made.email)}</b>. Mot de passe provisoire : <b style="user-select:all">${esc(form.made.motDePasse)}</b>. Notez-le maintenant.</p>`:''}${field('c-n','Nom','maxlength="60"')}${field('c-e','E-mail','type="email" autocapitalize="off"')}${has('statuts.attribuer')?`<label class="f"><span>Statut</span><select id="c-p">${statuts.map(x=>`<option value="${esc(x.code)}">${esc(x.libelle)}</option>`).join('')}</select></label>`:''}<button class="cta" data-a="newacc">Créer le compte</button></div>`:''}
  ${has('journal.lire')&&journal.length?`<h2>Journal des statuts</h2><div class="card pad">${journal.slice(0,10).map(x=>`<p class="s mute" style="margin-bottom:6px">${esc(Object.values(x).join(' · '))}</p>`).join('')}</div>`:''}</div>`};
+/* demandes envoyées depuis l'application client : lecture avec clients.lire, suivi avec clients.gerer */
+const openAsks=()=>asks.filter(d=>d.etat!=='Traitée'),asksLabel=()=>'Demandes des clients'+(openAsks().length?` (${openAsks().length})`:'');
+const askCard=d=>`<article class="card pad"><p class="title">${esc(people.find(p=>p.id===d.client_id)?.nom||'Client')} · ${esc(d.sujet)}</p><p style="margin-top:6px;white-space:pre-line;overflow-wrap:anywhere">${esc(d.message)}</p><div class="tags"><span class="tag">${new Date(d.cree_le).toLocaleDateString('fr-FR')}</span><span class="tag">${esc(d.etat)}</span></div>${has('clients.gerer')&&d.etat!=='Traitée'?`<p style="margin-top:12px">${d.etat==='Reçue'?`<button class="cta" data-a="ask-set" data-id="${esc(d.id)}" data-v="En cours">Prendre en charge</button> `:''}<button class="cta dark" data-a="ask-set" data-id="${esc(d.id)}" data-v="Traitée">Traitée</button></p>`:''}</article>`;
+V.asks=()=>{if(!has('clients.lire'))return V.home();const done=asks.filter(d=>d.etat==='Traitée').slice(0,10);
+ return head('Demandes des clients',1)+`<div class="narrow">${form.err?`<p class="err" role="alert">${esc(form.err)}</p>`:''}<h2>À traiter</h2><div class="stack">${openAsks().map(askCard).join('')||'<p class="card pad mute">Aucune demande en attente.</p>'}</div>${done.length?`<h2>Traitées</h2><div class="stack">${done.map(askCard).join('')}</div>`:''}</div>`};
 V.privacy=()=>head('Confidentialité',1)+`<div class="narrow"><div class="card pad"><p>L’application enregistre votre nom, votre e-mail, les passages, les comptes rendus, les photos et les annonces lues. Ces données sont conservées sur le serveur d’ETS et servent au suivi des chantiers. Vous ne voyez que ce que votre profil permet.</p><p style="margin-top:12px">Vous pouvez supprimer votre compte depuis le menu. Version provisoire, à compléter avant la publication sur les stores.</p></div></div>`;
 V.plus=()=>head('Mon compte')+`<div class="narrow"><div class="profile"><span class="ava">${esc(me.nom[0]||'?')}</span><span><b style="display:block">${esc(me.nom)}</b><span class="s mute">${esc(me.email||'')}${me.statut&&!isClient()?' · '+esc(me.statut):''}</span></span></div>${form.msg?`<p class="card pad" role="status">${esc(form.msg)}</p>`:''}${form.err?`<p class="err" role="alert">${esc(form.err)}</p>`:''}
- <div class="card menu">${manage()?item('team','Gestion','view','board'):''}${has('passages.tous')?item('check','Suivi CRM des passages','view','crm'):''}${item('news','Annonces','view','notif')}${item('help','Confidentialité','view','privacy')}</div>
+ <div class="card menu">${manage()?item('team','Gestion','view','board'):''}${has('passages.tous')?item('check','Suivi CRM des passages','view','crm'):''}${has('clients.lire')?item('doc',asksLabel(),'view','asks'):''}${item('news','Annonces','view','notif')}${item('help','Confidentialité','view','privacy')}</div>
  <h2>Mot de passe</h2><div class="card pad">${field('pw','Nouveau mot de passe','type="password" autocomplete="new-password"')}<button class="cta" data-a="pw">Changer le mot de passe</button></div>
  ${iconPicker()}
  <button class="item" data-a="logout">${ic('out')}<span>Déconnexion</span></button>
@@ -679,7 +684,7 @@ const plan0=V.plan;V.plan=()=>plan0().replace(/<h2 class="big">Demandes à place
 
 /* ---- compte ---- */
 async function wipe(){gen++;for(const k in timers)clearTimeout(timers[k]);pend={};for(const k in sending)delete sending[k];for(const k in ADDR)delete ADDR[k];
- jobs.splice(0);R=[];clients.splice(0);notes.splice(0);ann=[];people=[];coupons=[];statuts=[];team=[];journal=[];signup=false;S.talk=[];S.view=null;S.tab='home';S.job=0;form={err:'',busy:false,who:'',made:null,ask:false,msg:''};
+ jobs.splice(0);R=[];clients.splice(0);notes.splice(0);ann=[];people=[];coupons=[];statuts=[];team=[];journal=[];asks=[];signup=false;S.talk=[];S.view=null;S.tab='home';S.job=0;form={err:'',busy:false,who:'',made:null,ask:false,msg:''};
  stale=false;for(const k of ['etsc1','etsc-profil',PEND,CACHE])localStorage.removeItem(k);
  try{await store('readwrite',o=>o.clear())}catch(e){}}
 async function enter(u){const old=lu(PEND),copy=lu(CACHE);
@@ -703,6 +708,7 @@ $.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!me)r
  else if(a==='setrole'){const id=who(),code=val('prof');if(form.confirm!==id){form.confirm=id;render(true);return}form.confirm=null;act(async()=>{await ETS.attribuer(id,code);form.msg='Statut attribué.';await load_()})}
  else if(a==='active'){const id=who();act(async()=>{await ETS.activer(id,v==='1');form.msg=v==='1'?'Compte réactivé.':'Compte désactivé.';await load_()})}
  else if(a==='coupon'){const c={personne_id:who(),titre:val('k-t'),detail:val('k-x'),code:val('k-c'),expire_le:val('k-e')||null};if(!c.titre||!c.code){form.err='Il faut un titre et un code.';render(true);return}act(async()=>{await ETS.creerCoupon(c);for(const k of ['k-t','k-x','k-c'])document.getElementById(k).value='';form.msg='Coupon créé.'})}
+ else if(a==='ask-set')act(async()=>{await ETS.suivreDemande(b.dataset.id,v);await load_()});
  else if(a==='newacc'){const n={nom:val('c-n'),email:val('c-e'),statut:val('c-p')||null};if(!n.nom||!n.email){form.err='Il faut un nom et un e-mail.';render(true);return}act(async()=>{const x=await ETS.creerPersonne(n);form.made={email:n.email,motDePasse:x.motDePasse};for(const k of ['c-n','c-e'])document.getElementById(k).value='';await load_()})}
  else if(a==='pw'){const p=val('pw');if(p.length<10){form.err='Au moins 10 caractères.';render(true);return}act(async()=>{await ETS.changerMotDePasse(p);document.getElementById('pw').value='';form.msg='Mot de passe changé.'})}
  else if(a==='logout'){if(Object.keys(pend).length&&!confirmLoss){confirmLoss=true;form.err='Des saisies ne sont pas encore envoyées. Toucher encore pour vous déconnecter et les perdre.';render(true);return}

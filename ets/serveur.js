@@ -98,6 +98,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     async retirerAnnonce(id) { verifier(await sb.from('annonces').delete().eq('id', id)); },
 
     async clients() { return verifier(await sb.from('clients').select('*').order('nom')); },
+    async demandes() { return verifier(await sb.from('demandes').select('*').order('cree_le', { ascending: false }).limit(200)); },
+    async suivreDemande(id, etat) {
+      const lignes = verifier(await sb.from('demandes').update({ etat }).eq('id', id).select('id'));
+      if (!lignes.length) throw new Error('Vous ne pouvez pas modifier cette demande.');
+    },
     async personnes() { return verifier(await sb.from('personnes').select('id, nom, actif').order('nom')); },
     async activer(id, actif) {
       const lignes = verifier(await sb.from('personnes').update({ actif }).eq('id', id).select('id'));
