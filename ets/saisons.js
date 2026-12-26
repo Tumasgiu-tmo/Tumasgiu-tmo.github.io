@@ -1,0 +1,8 @@
+/* Saisons automatiques, reprises de l'application ETS. */
+const THEMES={noel:{n:'Noël',from:'12-01',to:'12-31',tint:'#B4473B',t:'C’est Noël',m:'Les haies aussi ont droit à une belle coupe pour les fêtes.',i:'<path d="M12 3l5 7h-3l4 6H6l4-6H7zM12 16v5"/>'},
+nouvelan:{n:'Nouvel an',from:'01-01',to:'01-15',tint:'#8A6D2F',t:'Bonne année',m:'Nouvelle saison, gants neufs, mêmes bonnes résolutions.',i:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>'},
+valentin:{n:'Saint-Valentin',from:'02-07',to:'02-14',tint:'#A4486A',t:'La Saint-Valentin approche',m:'Une allée nette, ça fait aussi plaisir que des fleurs. Presque.',i:'<path d="M12 20s-8-5-8-11a4 4 0 018-1 4 4 0 018 1c0 6-8 11-8 11z"/>'},
+printemps:{n:'Printemps',from:'03-20',to:'06-20',tint:'#4F7D4A',t:'Le printemps pousse fort',m:'La pelouse a pris de l’avance. À nous de la rattraper.',i:'<path d="M12 21v-9M12 12c-5 0-7-3-7-7 5 0 7 3 7 7zM12 14c5 0 7-3 7-7-5 0-7 3-7 7z"/>'},
+ete:{n:'Été',from:'06-21',to:'08-31',tint:'#C07A1E',t:'Plein été',m:'Passages tôt le matin, gourde pleine, restrictions d’eau vérifiées.',i:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'},
+automne:{n:'Automne',from:'09-22',to:'11-30',tint:'#9A5B33',t:'Les feuilles tombent',m:'Le souffleur reprend du service. Il était temps.',i:'<path d="M5 19C5 9 11 4 20 4c0 10-5 15-15 15zM5 19l8-8"/>'}};
+function theme(){const d=new Date(),k=String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return Object.values(THEMES).find(t=>k>=t.from&&k<=t.to)||null}
