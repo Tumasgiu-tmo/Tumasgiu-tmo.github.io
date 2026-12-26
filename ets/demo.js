@@ -60,7 +60,7 @@
       async creerPersonne({ nom, statut }) { gens.push({ id: id(), nom, code: statut, statut: STATUTS.find(s => s[0] === statut)[1], actif: true }); return { motDePasse: 'EXEMPLE-mot-de-passe' }; },
       async annonces() { return annonces.map(a => ({ ...a })); }, async lire(i) { remplace(annonces, i, { lu: true }); }, async publier(titre, texte) { annonces.unshift({ id: id(), titre, texte, cree_le: dans(0), lu: true }); }, async retirerAnnonce(i) { retire(annonces, i); },
       async envoyerPhoto(p, blob) { const r = id(); photos[r] = URL.createObjectURL(blob); return r; }, async adressesPhotos(refs) { return Object.fromEntries(refs.map(r => [r, photos[r]])); },
-      async changerMotDePasse() {}, async deconnexion() {}
+      async changerMotDePasse() {}, async deconnexion() {}, async supprimerCompte() {}
     };
   }
   function client() {

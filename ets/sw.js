@@ -1,5 +1,5 @@
 /* Réseau d'abord, copie en secours. Ne touche qu'à ses propres caches et aux fichiers de ce dossier. */
-const CACHE = 'etsapp-v5';
+const CACHE = 'etsapp-v6';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(k => Promise.all(k.filter(n => (n.startsWith('etsapp-') || n.startsWith('etsc-shell-')) && n !== CACHE).map(n => caches.delete(n))))

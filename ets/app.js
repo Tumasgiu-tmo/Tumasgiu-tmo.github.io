@@ -146,7 +146,7 @@
     const reglage = vue === 'reglages' || vue === 'moi';
     let corps = reglage ? reglages() : (espace.vues[vue] || espace.vues.home)(params);
     const nav = onglets(), actif = espace.onglet ? espace.onglet(vue) : vue === 'reglages' ? 'moi' : vue;
-    $.innerHTML = `${demo ? '<div class="demo">Démonstration · données d’exemple, rien n’est envoyé</div>' : ''}<main${espace === equipe ? '' : ' class="client"'}><div class="col">${erreur ? `<p class="erreur" role="alert">${esc(erreur)}</p>` : ''}${corps}</div></main>
+    $.innerHTML = `${demo ? '<div class="demo">Démonstration · données d’exemple, rien n’est envoyé</div>' : ''}<main class="${espace === equipe ? '' : 'client'}${vue === 'home' ? ' accueil' : ''}"><div class="col">${erreur ? `<p class="erreur" role="alert">${esc(erreur)}</p>` : ''}${corps}</div></main>
       ${vue === 'home' ? `<button class="rond lune" aria-label="Repos des yeux" aria-pressed="${yeux}">${ic('lune')}</button><button class="rond paysage" aria-label="Fond d’écran">${ic('image')}</button>` : ''}
       <nav class="barre g" aria-label="Navigation">${nav.map(n => `<button data-aller="${n[0]}" class="${actif === n[0] ? 'on' : ''}"${actif === n[0] ? ' aria-current="page"' : ''}>${ic(n[1])}<span>${n[2]}</span></button>`).join('')}</nav>`;
     $.querySelector('main').scrollTop = y;
@@ -181,7 +181,7 @@
     return haut + `<h2 class="titre-section">Icône de l’application</h2><div class="g"><div class="logos">${ICONES.map(c => `<button data-a="icone" data-v="${c[0]}" aria-pressed="${c[0] === choisi}"><i style="background:${c[1]}">${cube(c[2])}</i>${c[0]}</button>`).join('')}</div>
       <p class="s mute">Choisis la couleur avant d’ajouter ETS à l’écran d’accueil : le téléphone garde l’icône du moment de l’ajout.</p></div>
       <h2 class="titre-section">Affichage</h2><div class="g"><p>Le mode jour ou nuit suit le téléphone.</p><p class="s mute">Repos des yeux : appuie fort, ou longtemps, sur la lune de l’accueil. Le fond passe en nuit étoilée.</p></div>
-      ${moi.espace === 'client' ? '' : `<button class="cta sombre" data-a="deconnexion">Se déconnecter</button>`}`;
+      ${moi.espace === 'client' ? '' : `<button class="cta sombre" data-a="deconnexion">Se déconnecter</button>${moi.statut === 'CEO' ? '<p class="s note centre">Le compte CEO ne se supprime pas ici : sans lui, plus personne ne gère les accès.</p>' : '<button class="lien rouge" data-a="supprimer-compte">Supprimer mon compte</button>'}`}`;
   }
 
   /* ------------------------------------------------ session */
@@ -234,6 +234,7 @@
     if (a === 'demo') return faire(async () => entrer(window.ETSDemo.compte(v), true));
     if (a === 'icone') { ecrire('etsapp-icone', v); appliquerIcone(); return rendre(); }
     if (a === 'deconnexion') return faire(sortir);
+    if (a === 'supprimer-compte') return confirmer('Supprimer définitivement ton compte ? Cette action ne peut pas être annulée.', 'Supprimer mon compte', () => faire(async () => { await api.supprimerCompte(); await sortir(); }));
     espace?.clic(a, v, b, e);
   });
   document.addEventListener('visibilitychange', () => {
