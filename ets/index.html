@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ETS Command">
-<meta name="theme-color" content="#F8F8F8">
+<meta name="theme-color" content="#F8F8F8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#141A26" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex,nofollow">
 <meta name="claude:search" content="Maquette cliquable d'une application de gestion pour une entreprise d'entretien d'allées, terrasses et jardins, avec accueil, clients, planning, formation, messagerie et notifications. Toutes les données sont fictives. Version téléphone et version ordinateur.">
 <style>
@@ -285,6 +285,37 @@ button{transition:transform .28s cubic-bezier(.2,.9,.25,1.25),background-color .
 .srv{--s:#2B2B2F;--p:#E8E8EA;display:inline-flex;align-items:center;gap:6px;background:var(--p);color:var(--ink);border-radius:99px;padding:3px 10px;font-size:12px}
 .srv::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--s)}
 .srv.jardin{--s:#7A9B8E;--p:#E7EFEC}.srv.terrasse{--s:#B5795A;--p:#F4E9E3}.srv.allee{--s:#B0924F;--p:#F3EEDF}
+/* ---------- mode nuit : suit le réglage de l'appareil ---------- */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){
+:root{color-scheme:dark;--ink:#EEF1F7;--mute:#A5AFC2;--bg:#141A26;--card:#1F2738;--line:#323C52;--accent-ink:#46597A;--accent-soft:#2A3650;--coral:#B4573E;
+ --sh:0 6px 24px rgba(0,0,0,.35);--glass:#1F2738;--glass-strong:#1F2738;--rim:inset 0 0 0 1px rgba(255,255,255,.1);--float:0 10px 32px rgba(0,0,0,.45)}
+#app{background:linear-gradient(165deg,#10151F 0%,#141A26 45%,#171E2D 100%)}
+body.framed{background:#0B0F17}
+.card,.seg,.slide,.acts button{box-shadow:var(--sh),inset 0 0 0 1px rgba(255,255,255,.08)}
+.bar,.dots i,.thumbs img,.msgs p{background-color:#2A3347}
+.bar i,.bar.acc i,.bar.done i,.dots button.on i,.round i,.dot{background:#A9B9D1}
+.sk,.loading,.steps span.off,.icons button[aria-pressed=true]{background:#1F2738;border-color:#3A455E}
+.sk i{background:linear-gradient(90deg,#2A3347,#38435C,#2A3347);background-size:200% 100%}
+.chips{background:#1B2434}
+.spin{border-color:#3A455E;border-top-color:#A9B9D1}
+.q{border-bottom-color:#323C52}
+.nav button.on,.side button.on{background:rgba(169,185,209,.18);box-shadow:none;color:#D6DEEE}
+.ava,.who b,.word span,.side .brand span,.stars button{color:#D6DEEE}
+.fl.wa{color:#fff}
+.filters button:not(.on),.tag{background:rgba(169,185,209,.16)}
+.seg button.on,.filters button.on,.cta.dark,.phonebtn.show,.toast,.sitev button{background:#E9EDF4;color:#1C2436}
+.item,.kv{border-bottom-color:rgba(255,255,255,.08)}
+#app input:not([type=file]),#app textarea,#app select{border-color:#3A455E;background-color:#2A3347;color:var(--ink)}
+.band button{color:#fff}
+.season{background:color-mix(in srgb,var(--tint) 24%,#1F2738)}
+.season b{color:color-mix(in srgb,var(--tint) 45%,#fff)}
+.sitev,.sitev header{background:#141A26;border-color:#323C52}
+.srv{--p:rgba(169,185,209,.16)}.srv.jardin,.srv.terrasse,.srv.allee{--p:color-mix(in srgb,var(--s) 26%,#1F2738)}
+.srv:not(.jardin):not(.terrasse):not(.allee){--s:#E8E8EA}
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){@media (prefers-color-scheme:dark){:root{--glass:rgba(31,39,56,.72);--glass-strong:rgba(31,39,56,.94)}}}
+@media (prefers-color-scheme:dark) and (prefers-reduced-transparency:reduce),(prefers-color-scheme:dark) and (prefers-contrast:more){:root{--glass:#1F2738!important;--glass-strong:#1F2738!important}}
 </style>
 </head>
 <body>

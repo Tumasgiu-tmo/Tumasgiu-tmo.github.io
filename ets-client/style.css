@@ -289,3 +289,41 @@ a.lien{display:block}
 .service{border-left:4px solid var(--s,#2B2B2F)}.jardin{--s:#7A9B8E}.terrasse{--s:#B5795A}.allee{--s:#B0924F}.tout{--s:#2B2B2F}
 .services{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.services button{padding:16px 6px;text-align:center;font-weight:500}
 .nav button.on{background:#E9EDF4;color:#2F3F5A}
+
+/* Mode nuit : suit le réglage de l'appareil. */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){
+:root{color-scheme:dark;--ink:#EEF1F7;--mute:#A5AFC2;--bg:#141A26;--card:#1F2738;--line:#323C52;--accent-ink:#46597A;--accent-soft:#2A3650;--sh:0 6px 24px rgba(0,0,0,.35)}
+.pill,.bar,.seg button:not(.on),.filters button,.msgs p,.tag,.nav button.on,.side button.on,.thumbs img{background:#2A3347}
+.bar i{background:#A9B9D1}
+.chips{background:#1B2434}
+.filters button.on,.seg button.on,.cta.dark,.bot,.phonebtn.show{background:#E9EDF4;color:#1C2436}
+.search input,.sk,.loading,.f input,.f select,.f textarea,textarea,.chat,.pop,.wide .side,.fl:not(.wa),.sitev,.steps span.off{background:#1F2738;border-color:#3A455E;color:var(--ink)}
+.nav button.on,.side button.on,.ava,.who b,.accent{color:#D6DEEE}
+.ava{background:#2A3650}
+.toast{background:#E9EDF4;color:#1C2436}
+.sk{background:#1F2738}
+}
+@media (prefers-color-scheme:dark){
+:root{--glass:rgba(31,39,56,.72)!important;--glass-strong:rgba(31,39,56,.94)!important;--rim:inset 0 0 0 1px rgba(255,255,255,.10);--float:0 10px 32px rgba(0,0,0,.45)}
+.card,.seg,.slide,.acts button{box-shadow:var(--sh),inset 0 0 0 1px rgba(255,255,255,.08)}
+.nav button.on,.side button.on{background:rgba(169,185,209,.18);box-shadow:none;color:#D6DEEE}
+.filters button:not(.on),.tag{background:rgba(169,185,209,.16)}
+.item,.kv{border-bottom-color:rgba(255,255,255,.08)}
+.cta.dark{background:#E9EDF4;color:#1C2436}
+.filters button.on{background:#E9EDF4}
+}
+@media (prefers-color-scheme:dark) and (prefers-reduced-transparency:reduce){:root{--glass:#1F2738!important;--glass-strong:#1F2738!important}}
+@media (prefers-color-scheme:dark){
+body,#app{background:linear-gradient(165deg,#10151F 0%,#141A26 45%,#171E2D 100%)}
+.card{background:rgba(31,39,56,.74);border-color:rgba(255,255,255,.09)}
+.head{background:linear-gradient(#121824 70%,transparent)}
+.f input,.f select,.f textarea{background:#2A3347;color:var(--ink)}
+.services button,.etoiles button{color:var(--ink)}
+.etoiles button{color:#A9B9D1}
+.tout{--s:#E8E8EA}
+.card.service{border-left-color:var(--s)}
+}
+@media (prefers-color-scheme:dark){
+.season{background:color-mix(in srgb,var(--tint) 24%,#1F2738);color:var(--ink)}.season b{color:color-mix(in srgb,var(--tint) 45%,#fff)}
+}

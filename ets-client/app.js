@@ -148,7 +148,36 @@
     brouillon = v;
     faire(async () => { await api.demander(v.sujet, v.message.trim()); brouillon = { sujet: 'Jardin', message: '' }; }, 'Demande envoyée.');
   });
+  /* Retour sans bouton : glisser depuis le bord gauche (ou le geste du téléphone) revient à l'écran d'avant. */
+  let dernierRetour = 0;
+  const ecran = () => ({ tab, filtre: tab === 'docs' ? filtre : undefined });
+  history.replaceState(ecran(), '');
+  const noter_ecran = () => { const s = history.state || {}, n = ecran(); if (s.tab !== n.tab || s.filtre !== n.filtre) history.pushState(n, ''); };
+  window.addEventListener('popstate', e => {
+    dernierRetour = Date.now();
+    if (!moi || !data) return;
+    tab = e.state?.tab || 'home'; if (e.state?.filtre !== undefined) filtre = e.state.filtre; erreur = ''; rendre();
+    const m = $.querySelector('main'); m.scrollTop = 0; m.classList.add('retour-arrive');
+  });
+  let geste = null;
+  const lacher = () => { const m = $.querySelector('main'); if (m) { m.style.transition = 'transform .2s'; m.style.transform = ''; } geste = null; };
+  document.addEventListener('touchstart', e => { const c = e.touches[0]; geste = c.clientX <= 28 && e.touches.length === 1 && history.state?.tab !== 'home' ? { x: c.clientX, y: c.clientY, d: 0 } : null; }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!geste) return;
+    const c = e.touches[0], dx = c.clientX - geste.x, dy = Math.abs(c.clientY - geste.y);
+    if (dy > 40 && dy > dx) return lacher();
+    geste.d = dx; const m = $.querySelector('main'); if (m && dx > 0) { m.style.transition = 'none'; m.style.transform = `translateX(${Math.min(dx, 140)}px)`; }
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (!geste) return;
+    const assez = geste.d > 70, depuis = Date.now(); lacher();
+    // Si le téléphone a déjà fait le retour lui-même, on ne revient pas deux fois.
+    if (assez) setTimeout(() => { if (dernierRetour < depuis - 300) history.back(); }, 250);
+  });
+  document.addEventListener('touchcancel', lacher);
+
   $.addEventListener('click', e => {
+    queueMicrotask(noter_ecran);
     const b = e.target.closest('[data-a]'); if (!b) return;
     const { a, v } = b.dataset;
     if (a === 'demo') { demo = true; api = exemple(); moi = { nom: 'Camille' }; return faire(async () => {}); }
