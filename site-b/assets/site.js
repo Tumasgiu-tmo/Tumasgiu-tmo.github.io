@@ -621,7 +621,7 @@ window.B = (() => {
   /* ---------- Les écrans ---------- */
   function ligneForfait(l, i, fige) {
     const f = tarifs.forfaits[l.code], px = prixForfait(l);
-    const tete = el('div', { class: 'f-ltete' }, el('div', null, el('span', { class: 'pastille' }, P.forfait), el('h3', { class: 's' }, f.nom)),
+    const tete = el('div', { class: 'f-ltete' }, el('div', null, el('span', { class: 'pastille', 'data-sv': 'tout' }, P.forfait), el('h3', { class: 's' }, f.nom)),
       !fige && el('button', { class: 'f-ret', type: 'button', 'aria-label': P.retirer + ' ' + f.nom, onclick: () => retirer(i) }, P.retirer));
     const prix = px
       ? el('p', { class: 'f-lprix' }, el('b', { class: 'chiffre' }, euro(px.mois)), el('span', null, ' ' + L.parMois + ', ' + P.ttc), el('span', { class: 'f-ltot' }, euro(px.total) + ' ' + L.sur + ' ' + dureeTexte(l.duree)))
@@ -638,7 +638,7 @@ window.B = (() => {
   function lignePack(l, i, fige) {
     const k = tarifs.packs[l.code];
     return el('li', { class: 'f-ligne' },
-      el('div', { class: 'f-ltete' }, el('div', null, el('span', { class: 'pastille' }, P.pack + ' · ' + k.famille), el('h3', { class: 's' }, k.nom)),
+      el('div', { class: 'f-ltete' }, el('div', null, el('span', { class: 'pastille', 'data-sv': ETSservice(k.famille) }, P.pack + ' · ' + k.famille), el('h3', { class: 's' }, k.nom)),
         !fige && el('button', { class: 'f-ret', type: 'button', 'aria-label': P.retirer + ' ' + k.nom, onclick: () => retirer(i) }, P.retirer)),
       el('p', { class: 'petit' }, (T.packs || {}).plafond + ' : ' + k.plafond + '.'),
       el('p', { class: 'f-lprix' }, el('b', { class: 'chiffre' }, euro(k.prix[0])), el('span', null, ' ' + P.ttc + ', ' + L.enUneFois)));
@@ -1101,3 +1101,6 @@ window.B = (() => {
     coin.append(el('details', { class: 'px-aidez' }, el('summary', {}, el('b', {}, A.titre), el('span', {}, A.sous)), f, rep));
   }
 })();
+
+// Service nommé dans un texte, pour la pastille de couleur (voir data-sv dans plus.css).
+window.ETSservice = t => { t = String(t || '').toLowerCase(); const s = [['jardin', 'jardin'], ['terrasse', 'terrasse'], ['allee', 'all']].filter(x => t.includes(x[1])).map(x => x[0]); return s.length === 1 || s.length === 2 ? s.join(' ') : 'tout'; };

@@ -111,7 +111,7 @@
     }
     if (l.type === 'pack') {
       const p = pack(l.code); if (!p || !(p.prix_ttc > 0)) return null;
-      return { type: 'pack', code: p.code, nom: p.nom, court: p.nom, sous: p.resume || '', base: Number(p.prix_ttc),
+      return { type: 'pack', code: p.code, famille: p.famille, nom: p.nom, court: p.nom, sous: p.resume || '', base: Number(p.prix_ttc),
         enLigne: Math.round(p.prix_ttc * t), total: Math.round(p.prix_ttc * t), totalDevis: Number(p.prix_ttc) };
     }
     return null;
@@ -260,7 +260,7 @@
         el('span', { class: 'a-num', 'aria-hidden': 'true' }, String(n + 1).padStart(2, '0')),
         el('div', { class: 'cm-ligne-c' },
           el('div', { class: 'cm-ligne-t' },
-            el('h3', null, d.nom),
+            el('h3', { 'data-sv': d.type === 'forfait' ? 'tout' : ETSservice(d.famille || d.sous) }, d.nom),
             el('button', { type: 'button', class: 'a-lien cm-retirer', 'aria-label': 'Retirer ' + d.nom + ' du panier', onclick: () => retirer(d.i, d.nom) }, 'Retirer')),
           el('p', { class: 'cm-sous' }, d.type === 'forfait' ? d.passages + ' passages par an, sans renouvellement automatique.' : d.sous),
           reglages,

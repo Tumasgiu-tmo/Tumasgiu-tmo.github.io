@@ -808,7 +808,7 @@
     $('[data-pa-lignes]', tiroir).replaceChildren(...c.L.map((x, i) => {
       const f = x.l.type === 'forfait' && x.f;
       return el('li', null,
-        el('div', null, el('b', null, x.nom), el('small', null, x.inconnue ? T.inconnue : x.prix == null ? T.sans_surface : (f ? dit(T.sur_duree, { total: euros(x.total), n: x.l.duree }) : x.detail))),
+        el('div', null, el('b', { 'data-sv': f ? 'tout' : ETSservice(x.famille || (x.p || x.k || {}).famille || x.detail) }, x.nom), el('small', null, x.inconnue ? T.inconnue : x.prix == null ? T.sans_surface : (f ? dit(T.sur_duree, { total: euros(x.total), n: x.l.duree }) : x.detail))),
         x.prix != null && el('div', { class: 'pa-prix' }, el('b', null, euros(x.prix)), el('small', null, f ? T.par_mois : T.en_une_fois)),
         f && el('div', { class: 'pa-regl' },
           choix(i, 'duree', T.champ_duree, Object.keys(f.prix_mois_ttc || {}).sort((a, b) => b - a).map(d => [d, dit(T.option_duree, { n: d })]), x.l.duree),
@@ -1114,6 +1114,9 @@
     coin.append(el('details', { class: 'px-aidez' }, el('summary', {}, el('b', {}, A.titre), el('span', {}, A.sous)), f, rep));
   }
 })();
+
+// Service nommé dans un texte, pour la pastille de couleur (voir data-sv dans plus.css).
+window.ETSservice = t => { t = String(t || '').toLowerCase(); const s = [['jardin', 'jardin'], ['terrasse', 'terrasse'], ['allee', 'all']].filter(x => t.includes(x[1])).map(x => x[0]); return s.length === 1 || s.length === 2 ? s.join(' ') : 'tout'; };
 /* Au téléphone, les questions s'ouvrent sur le premier thème : le bouton « tous » montre la liste entière. */
 (() => {
   if (!matchMedia('(max-width:820px)').matches) return;

@@ -2,13 +2,13 @@
    Tout passe par des variables : le site qui définit --encre, --accent, --carte, --filet, --r ou --police
    (les mêmes noms que la boutique et l'espace client) habille le module sans rien toucher ici. */
 .aa {
-  --aa-encre: var(--encre, #202725);
-  --aa-accent: var(--accent, #7A9B8E);
-  --aa-accent-f: var(--accent-f, #4F6F63);
+  --aa-encre: var(--encre, #1C2436);
+  --aa-accent: var(--accent, #7C8AA3);
+  --aa-accent-f: var(--accent-f, #46597A);
   --aa-fond: var(--carte, #F3F0E8);
   --aa-clair: #FFFFFF;
-  --aa-doux: var(--doux, #5C6663);
-  --aa-filet: var(--filet, rgba(32, 39, 37, 0.14));
+  --aa-doux: var(--doux, #5C6470);
+  --aa-filet: var(--filet, rgba(28,36,54, 0.14));
   --aa-r: var(--r, 18px);
   font-family: var(--police, "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif);
   color: var(--aa-encre);
@@ -129,7 +129,7 @@
 .aa-barre span::after { right: 11px; transform: translateY(-50%) rotate(-135deg); }
 .aa-etiq {
   position: absolute; top: 12px; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
-  padding: 5px 10px; border-radius: 99px; background: rgba(32, 39, 37, 0.78); color: #F3F0E8; pointer-events: none;
+  padding: 5px 10px; border-radius: 99px; background: rgba(28,36,54, 0.78); color: #F3F0E8; pointer-events: none;
 }
 .aa-etiq-avant { left: 12px; }
 .aa-etiq-apres { right: 12px; }

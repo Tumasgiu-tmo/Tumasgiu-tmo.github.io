@@ -12,13 +12,13 @@ window.SITE = {
   "resume_apercu": "Maquette du site vitrine d’ETS Entretien, entretien de jardins, terrasses et allées en Haute-Corse. Une longue page immersive : ouverture sur un chemin au soleil couchant, prestations, méthode, forfaits et packs, secteurs, questions, demande de visite. Démonstration : rien n’est envoyé, photos provisoires."
  },
  "couleurs": {
-  "anthracite": "#202725",
-  "sauge": "#7A9B8E",
+  "anthracite": "#1C2436",
+  "sauge": "#7C8AA3",
   "ivoire": "#F3F0E8",
   "blanc": "#FFFFFF",
-  "vert": "#3F684E",
-  "foret": "#0E1D15",
-  "texte_doux": "#5F6663"
+  "vert": "#46597A",
+  "foret": "#0F1828",
+  "texte_doux": "#5C6470"
  },
  "contact": {
   "telephone": "",

@@ -61,7 +61,7 @@
     g.font = '600 ' + t + 'px system-ui, sans-serif';
     var l = g.measureText(texte).width + t * 1.6;
     var h = t * 2.1;
-    g.fillStyle = 'rgba(32, 39, 37, 0.82)';
+    g.fillStyle = 'rgba(28,36,54, 0.82)';
     g.fillRect(canevas.width - l, canevas.height - h, l, h);
     g.fillStyle = '#F3F0E8';
     g.textBaseline = 'middle';
@@ -229,7 +229,7 @@
       var g = c.getContext('2d');
       function peindre(en_cours) {
         g.drawImage(s.image, 0, 0, c.width, c.height);
-        g.fillStyle = '#202725';
+        g.fillStyle = '#1C2436';
         s.masques.concat(en_cours ? [en_cours] : []).forEach(function (m) { g.fillRect(m.x * c.width, m.y * c.height, m.l * c.width, m.h * c.height); });
       }
       peindre();
