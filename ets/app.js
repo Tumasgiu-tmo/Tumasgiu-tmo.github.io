@@ -53,7 +53,7 @@
       const F = window.ETSFonds, nuit = document.documentElement.dataset.theme === 'sombre';
       if (!fondPret || !F?.voile) return;
       $.querySelectorAll('.tt>div:first-child,.col>h2,.note,.porte>h1,.porte>p').forEach(el => {
-        const v = F.voile(el, { texte: nuit ? 'blanc' : 'anthracite', fond: nuit ? [10, 12, 18] : [226, 234, 248], mini: 0, maxi: 0.8, contraste: 4.5 });
+        const v = F.voile(el, { texte: nuit ? 'blanc' : 'anthracite', fond: nuit ? [24, 34, 56] : [226, 234, 248], mini: 0, maxi: 0.8, contraste: 4.5 });
         el.style.setProperty('--voile', v && v.opacite > 0.06 ? v.opacite.toFixed(2) : '0');
       });
     }, 120);
