@@ -1,0 +1,121 @@
+{
+ "version": "2026-12-26",
+ "familles": [
+  {
+   "code": "jardin",
+   "nom": "Jardin"
+  },
+  {
+   "code": "terrasse",
+   "nom": "Terrasse"
+  },
+  {
+   "code": "allee",
+   "nom": "Allée"
+  }
+ ],
+ "prestations": [
+  {
+   "code": "TON",
+   "famille": "jardin",
+   "nom": "Tonte",
+   "resume": "Finitions au pied des murs et des arbres, herbe ramassée."
+  },
+  {
+   "code": "HAI",
+   "famille": "jardin",
+   "nom": "Haies et arbustes (taille basse)",
+   "resume": "Taille basse, à hauteur d’homme, à la bonne période."
+  },
+  {
+   "code": "DES",
+   "famille": "jardin",
+   "nom": "Désherbage des massifs",
+   "resume": "Massifs, bordures et pieds de murs."
+  },
+  {
+   "code": "DEB",
+   "famille": "jardin",
+   "nom": "Débroussaillage léger",
+   "resume": "Abords dégagés avant l’été."
+  },
+  {
+   "code": "REM",
+   "famille": "jardin",
+   "nom": "Remise en état",
+   "resume": "Pour un jardin laissé longtemps sans entretien."
+  },
+  {
+   "code": "FEU",
+   "famille": "jardin",
+   "nom": "Ramassage des feuilles",
+   "resume": "Pelouse, allées et terrasse débarrassées des feuilles."
+  },
+  {
+   "code": "TER",
+   "famille": "terrasse",
+   "nom": "Terrasse",
+   "resume": "Carrelage, dalle, pierre ou béton, avec rinçage complet."
+  },
+  {
+   "code": "MAR",
+   "famille": "terrasse",
+   "nom": "Marches et murets",
+   "resume": "Là où la mousse revient en premier."
+  },
+  {
+   "code": "ALL",
+   "famille": "allee",
+   "nom": "Allée et cour",
+   "resume": "Pavés, dalles et béton nettoyés à haute pression."
+  },
+  {
+   "code": "JOI",
+   "famille": "allee",
+   "nom": "Joints et bordures",
+   "resume": "Herbes retirées entre les pavés et sur les côtés."
+  },
+  {
+   "code": "GRA",
+   "famille": "allee",
+   "nom": "Allée gravillonnée",
+   "resume": "Désherbage, ratissage et remise à niveau."
+  }
+ ],
+ "max_prestations": 3,
+ "exemples": [
+  {
+   "id": "jardin",
+   "famille": "jardin",
+   "titre": "Un jardin",
+   "prestations": [
+    "TON",
+    "FEU"
+   ],
+   "avant": "exemples/jardin-avant.webp",
+   "apres": "exemples/jardin-apres.webp"
+  },
+  {
+   "id": "terrasse",
+   "famille": "terrasse",
+   "titre": "Une terrasse",
+   "prestations": [
+    "TER"
+   ],
+   "avant": "exemples/terrasse-avant.webp",
+   "apres": "exemples/terrasse-apres.webp"
+  },
+  {
+   "id": "allee",
+   "famille": "allee",
+   "titre": "Une allée",
+   "prestations": [
+    "ALL",
+    "JOI"
+   ],
+   "avant": "exemples/allee-avant.webp",
+   "apres": "exemples/allee-apres.webp"
+  }
+ ],
+ "credit_exemples": "Photos d’illustration libres de droits (Unsplash), retouchées par calcul. Ce ne sont pas des chantiers d’ETS."
+}
