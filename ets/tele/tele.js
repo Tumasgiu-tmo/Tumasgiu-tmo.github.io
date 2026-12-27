@@ -1,14 +1,57 @@
-/* Mode télé : l'iPhone recopie son écran sur la télé (Centre de contrôle, puis Recopie de l'écran) et l'app montre quatre vues en grand,
-   qui défilent seules. Les données viennent de l'espace collaborateur, avec les mêmes droits que sur le téléphone. Rien n'est écrit ni envoyé. */
+/* Mode télé : l'iPhone recopie son écran sur la télé (Centre de contrôle, puis Recopie de l'écran), ou diffuse (la télé affiche
+   elle-même, par le réseau, en qualité native ; voir tele/diffuser.html). L'app montre quatre vues en grand, qui défilent seules.
+   Les données viennent de l'espace collaborateur, avec les mêmes droits que sur le téléphone. Rien n'est écrit ni envoyé. */
 window.ETSTele = (() => {
   'use strict';
   const DUREE = 20000, CALME = 8000;
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const heure = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const euros = v => (+v || 0).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: (+v || 0) % 1 ? 2 : 0 });
+  /* Ce fichier est chargé depuis l'app (tele/tele.js, logo à la racine) et depuis tele/diffuser.html (même dossier, logo un cran plus
+     haut) : on part de l'adresse du script lui-même, toujours tele/tele.js, plutôt que de celle de la page. */
+  const BASE = new URL('../', document.currentScript?.src || location.href).href;
   let vue = 'jour', pause = false, discret = false, calme = false, actif = false, donnees = null, outils = null, racine = null;
   let suite = 0, minuteur = 0, horloge = 0, voile = 0, verrou = null, jourAffiche = '';
   try { discret = localStorage.getItem('etsapp-tele-discret') === '1'; } catch (e) {}
+
+  /* Diffusion : la télé (tele/diffuser.html) rejoint un canal Supabase Realtime nommé par un code à 6 chiffres et reçoit l'état.
+     Lecture seule, rien n'est écrit en base. Le canal est public (pas de RLS) : le code à 6 chiffres en tient lieu de secret, le
+     temps de la diffusion seulement. Aucune fonction n'est envoyée (JSON), donc ce fichier calcule « euros » lui-même. */
+  let canal = null, diffCode = '', diffPrete = false, sbDiff = null;
+  function sb() {
+    if (!sbDiff) { try { sbDiff = window.supabase?.createClient(window.ETS_REGLAGES.url, window.ETS_REGLAGES.cle, { auth: { persistSession: false } }); } catch (e) {} }
+    return sbDiff || null;
+  }
+  /* equipe.js met une fonction « euros » dans ses données (pour ses propres écrans) : on l'enlève avant l'envoi, un canal ne
+     transporte pas de fonctions. */
+  const sansFonctions = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => typeof v !== 'function'));
+  function envoyerEtat() {
+    if (!canal || !diffPrete) return;
+    canal.send({ type: 'broadcast', event: 'etat', payload: { donnees: sansFonctions(donnees), vue, pause, discret, demo: !!outils?.demo } }).catch(() => {});
+  }
+  function diffuser() {
+    if (canal) return arreterDiffusion();
+    const c = sb();
+    if (!c) return;
+    diffCode = String(Math.floor(100000 + Math.random() * 900000)); diffPrete = false;
+    canal = c.channel('tele-' + diffCode, { config: { broadcast: { self: false } } });
+    canal.on('broadcast', { event: 'bonjour' }, () => { diffPrete = true; outils?.rendre(); envoyerEtat(); });
+    canal.subscribe();
+    outils?.rendre();
+  }
+  function arreterDiffusion() {
+    const c = canal;
+    canal = null; diffCode = ''; diffPrete = false;
+    if (c) c.send({ type: 'broadcast', event: 'au-revoir', payload: {} }).catch(() => {}).finally(() => { try { c.unsubscribe(); } catch (e) {} });
+    outils?.rendre();
+  }
+  /* Reçu par tele/diffuser.html : applique l'état diffusé (vue, pause, discret, données) puis rend l'écran, sans toucher au canal. */
+  function recevoir(etat, o) {
+    if (etat.vue) vue = etat.vue;
+    pause = !!etat.pause; discret = !!etat.discret;
+    return html(etat.donnees, o);
+  }
 
   /* « Discret » : quand d'autres regardent la télé, noms réduits aux initiales, montants et messages masqués. */
   const nom = t => discret ? String(t || '').split(/[\s-]+/).filter(Boolean).slice(0, 3).map(m => m[0].toUpperCase() + '.').join(' ') : t;
@@ -50,7 +93,7 @@ window.ETSTele = (() => {
 
   function devis() {
     const l = donnees.devis, total = l.reduce((s, d) => s + d.brut, 0);
-    return `<section class="g tele-cadran"><div class="tele-date">En attente de réponse, TTC</div><div class="tele-total">${h(montant(donnees.euros(total)))}</div><div class="tele-chiffres"><div><b>${l.length}</b><span>${pluriel(l.length, 'devis envoyé', 'devis envoyés')}</span></div></div></section>
+    return `<section class="g tele-cadran"><div class="tele-date">En attente de réponse, TTC</div><div class="tele-total">${h(montant(euros(total)))}</div><div class="tele-chiffres"><div><b>${l.length}</b><span>${pluriel(l.length, 'devis envoyé', 'devis envoyés')}</span></div></div></section>
       <section class="g"><h2>Devis envoyés</h2>${l.length ? liste(l, d => `<div class="tele-l"><span class="tele-m"><b>${h(nom(d.client))}</b><span>${h(d.objet)}${d.envoye ? ' · envoyé ' + h(d.envoye) : ''}</span></span><b class="tele-f">${h(montant(d.montant))}</b></div>`, 5) : rien('Aucun devis en attente.')}</section>`;
   }
 
@@ -60,12 +103,21 @@ window.ETSTele = (() => {
     if (!vues.some(v => v[0] === vue)) vue = 'jour';
     if (suite <= Date.now()) suite = Date.now() + DUREE;
     const ecoule = ((DUREE - (suite - Date.now())) / 1000).toFixed(1);
-    return `<div class="tele${calme ? ' calme' : ''}">
-      <header class="tele-tete"><img src="logo-blanc.png" alt="ETS"><span>Bonjour ${h(d.prenom)}</span>${o.demo ? '<em>Démonstration, données fictives</em>' : ''}${d.horsLigne ? '<em>Hors ligne</em>' : ''}${vue === 'jour' ? '' : `<time data-heure>${heure()}</time>`}</header>
+    const html = `<div class="tele${calme ? ' calme' : ''}">
+      <header class="tele-tete"><img src="${BASE}logo-blanc.png" alt="ETS"><span>Bonjour ${h(d.prenom)}</span>${o.demo ? '<em>Démonstration, données fictives</em>' : ''}${d.horsLigne ? '<em>Hors ligne</em>' : ''}${canal && diffPrete ? '<em class="on">Diffusion en cours</em>' : ''}${vue === 'jour' ? '' : `<time data-heure>${heure()}</time>`}</header>
       <div class="tele-scene vue-${vue}">${{ jour, semaine, traiter, devis }[vue]()}</div>
-      <footer class="tele-pied">${vues.map(v => `<button data-a="tele" data-v="vue:${v[0]}"${v[0] === vue ? ' class="on" aria-current="page"' : ''}>${v[1]}${v[0] === vue && !pause ? `<i style="animation-duration:${DUREE / 1000}s;animation-delay:-${ecoule}s"></i>` : ''}</button>`).join('')}<span class="tele-vide"></span><button data-a="tele" data-v="pause" aria-pressed="${pause}">${pause ? 'Reprendre' : 'Pause'}</button><button data-a="tele" data-v="discret" aria-pressed="${discret}">Discret</button><button data-a="tele" data-v="quitter">Quitter</button></footer>
+      <footer class="tele-pied">${vues.map(v => `<button data-a="tele" data-v="vue:${v[0]}"${v[0] === vue ? ' class="on" aria-current="page"' : ''}>${v[1]}${v[0] === vue && !pause ? `<i style="animation-duration:${DUREE / 1000}s;animation-delay:-${ecoule}s"></i>` : ''}</button>`).join('')}<span class="tele-vide"></span><button data-a="tele" data-v="pause" aria-pressed="${pause}">${pause ? 'Reprendre' : 'Pause'}</button><button data-a="tele" data-v="discret" aria-pressed="${discret}">Discret</button>${sb() ? `<button data-a="tele" data-v="diffuser" aria-pressed="${!!canal}">${canal ? 'Arrêter' : 'Diffuser'}</button>` : ''}<button data-a="tele" data-v="quitter">Quitter</button></footer>
     </div>
-    <div class="tele-portrait"><div class="g"><h2>Mode télé</h2><p>Tourne ton iPhone à l’horizontale. Si rien ne bouge, désactive le verrouillage de la rotation.</p><p>Puis ouvre le Centre de contrôle, touche « Recopie de l’écran » et choisis ta télé.</p><button class="cta clair" data-a="tele" data-v="quitter">Revenir à l’app</button></div></div>`;
+    <div class="tele-portrait"><div class="g"><h2>Mode télé</h2><p>Tourne ton iPhone à l’horizontale. Si rien ne bouge, désactive le verrouillage de la rotation.</p><p>Puis ouvre le Centre de contrôle, touche « Recopie de l’écran » et choisis ta télé.</p><button class="cta clair" data-a="tele" data-v="quitter">Revenir à l’app</button></div></div>
+    ${canal && !diffPrete ? `<div class="tele-diffusion"><div class="g"><h2>Diffuser sur la télé</h2>
+      <p>Une première fois, ouvre cette adresse dans le navigateur de la télé :</p>
+      <p class="tele-lien">${h(location.origin + location.pathname.replace(/[^/]*$/, '') + 'tele/diffuser.html')}</p>
+      <p>Puis entre ce code avec la télécommande :</p>
+      <div class="tele-code">${diffCode.split('').join(' ')}</div>
+      <p class="s mute">En attente de la télé…</p>
+      <button class="cta clair" data-a="tele" data-v="diffuser">Annuler</button></div></div>` : ''}`;
+    envoyerEtat();
+    return html;
   }
 
   /* Les commandes s'effacent après quelques secondes ; un toucher les rappelle, un second passe à la vue suivante. */
@@ -113,9 +165,11 @@ window.ETSTele = (() => {
     clearTimeout(minuteur); clearTimeout(voile); clearInterval(horloge);
     document.documentElement.classList.remove('tele-active');
     verrou?.release().catch(() => {}); verrou = null;
+    arreterDiffusion();
   }
   function clic(v) {
     if (v === 'quitter') return outils.quitter();
+    if (v === 'diffuser') return diffuser();
     if (v === 'pause') pause = !pause;
     else if (v === 'discret') { discret = !discret; try { localStorage.setItem('etsapp-tele-discret', discret ? '1' : '0'); } catch (e) {} }
     else if (v.startsWith('vue:')) vue = v.slice(4);
@@ -132,5 +186,5 @@ window.ETSTele = (() => {
     else if (e.key === 'Escape') outils.quitter();
   });
 
-  return { html, apres, arreter, clic };
+  return { html, apres, arreter, clic, recevoir };
 })();

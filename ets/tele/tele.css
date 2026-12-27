@@ -8,6 +8,8 @@ html.tele-active :is(.ets-fond-bouton,.ets-fond-tiroir){display:none!important}
 .tele-tete{display:flex;align-items:center;gap:.6em;font-weight:650;min-height:1.5em}
 .tele-tete img{height:1.15em;width:auto}
 .tele-tete em{font-style:normal;font-size:.58em;padding:.25em .75em;border-radius:99px;background:rgba(18,26,46,.55);border:1px solid rgba(255,255,255,.22)}
+.tele-tete em.on{background:#2C3A5E;border-color:transparent}
+.tele-tete em.on::before{content:'';display:inline-block;width:.5em;height:.5em;border-radius:50%;background:#7FE0A3;margin-right:.45em;vertical-align:.02em}
 .tele-tete time{margin-left:auto;font-variant-numeric:tabular-nums;font-size:1.15em}
 .tele-scene{flex:1;min-height:0;display:grid;gap:.55em;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:minmax(0,1fr)}
 .tele-scene.vue-semaine{grid-template-columns:repeat(7,minmax(0,1fr));gap:.35em}
@@ -50,6 +52,21 @@ html.tele-active :is(.ets-fond-bouton,.ets-fond-tiroir){display:none!important}
 @keyframes tele-avance{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .tele-vide{flex:1}
 .tele-portrait{display:none}
+/* Carte de code : posée sur la scène, comme la consigne du portrait. */
+.tele-diffusion{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:4vh 4vw;z-index:5}
+.tele-diffusion .g{max-width:34em;display:flex;flex-direction:column;gap:.5em;text-align:center}
+.tele-diffusion h2{font-size:1.1em}
+.tele-lien{font-family:ui-monospace,Menlo,monospace;font-size:.6em;word-break:break-all;opacity:.85}
+.tele-code{font-size:1.9em;font-weight:750;letter-spacing:.18em;font-variant-numeric:tabular-nums;margin:.1em 0}
+.tele-diffusion .cta{width:auto;align-self:center;padding-left:1.4em;padding-right:1.4em}
+/* Le récepteur (tele/diffuser.html) n'a pas à proposer sa propre diffusion. */
+.tele-recepteur .tele-pied [data-v="diffuser"]{display:none}
+/* Pavé de code sur tele/diffuser.html : gros boutons, navigables à la télécommande. */
+.tele-cadenas{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em;width:min(70vw,9em);margin:.6em auto}
+.tele-cadenas button{aspect-ratio:1;border-radius:50%;font-size:1.6em;font-weight:650;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#F2F4FA}
+.tele-cadenas button:focus-visible,.tele-cadenas button:focus{outline:3px solid #7FA2E0;outline-offset:2px;background:rgba(255,255,255,.22)}
+.tele-case{display:flex;gap:.5em;justify-content:center;margin:.3em 0 .1em;font-size:1.3em}
+.tele-case span{width:1.1em;height:1.3em;border-bottom:.08em solid rgba(255,255,255,.5);text-align:center;font-variant-numeric:tabular-nums}
 .rond.tele-bouton{left:calc(50% - 27px)}
 /* De la place sous la page pour les trois boutons ronds, sinon celui du milieu cache du texte. */
 main.accueil:has(~ .tele-bouton){margin-bottom:calc(max(14px,env(safe-area-inset-bottom)) + 142px);padding-bottom:10px}
