@@ -3,10 +3,12 @@ window.ETSEquipe = A => {
   'use strict';
   const { esc: h, iso, jour, ic, tete } = A;
   const CONTROLES = ['Protections portées', 'Zone dégagée, voisins protégés', 'Travail réalisé', 'Déchets évacués', 'Contrôle final avec le client'];
-  const CACHE = 'etsapp-copie', ATTENTE = 'etsapp-attente';
+  const CACHE = 'etsapp-copie', FILE = window.ETSAttente, PAUSE = 5 * 60000;
   let moi = null, demo = false, cache = null, tables = {}, demandes = null, avis = null, coords = null, horsLigne = false;
   let jourChoisi = iso(new Date()), semaine = 0, filtrePassages = 'avenir', recherche = '', segment = {}, chrono = null;
-  let attente = {}, envois = {};
+  /* La file du compte ouvert. Un envoi en cours garde la sienne : il ne touche jamais celle d'un autre compte. */
+  const nouvelleFile = u => ({ u, saisies: {}, photos: [], envois: {}, pauses: {}, refus: '' });
+  let file = nouvelleFile(null);
 
   const ETS = () => A.api();
   const droit = d => !!moi && (moi.droits || []).indexOf(d) >= 0;
@@ -76,7 +78,7 @@ window.ETSEquipe = A => {
   function poser(d) {
     ({ cache, tables, demandes, avis, coords } = d);
     cache.passages.sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
-    cache.passages.forEach(p => Object.assign(p, attente[p.id]));
+    cache.passages.forEach(p => Object.assign(p, file.saisies[p.id]));
     if (tables.coupons) tables.coupons = tables.coupons.map(lireCoupon);
   }
   async function charger() {
@@ -90,37 +92,102 @@ window.ETSEquipe = A => {
       horsLigne = true; poser(copie.d);
     }
   }
-  /* Reprise de l'ancienne version de /ets/ : ses saisies en attente sont gardées, sa copie des données est effacée. */
-  (() => {
-    try {
-      const avant = localStorage.getItem('etsc-attente');
-      if (avant && !localStorage.getItem(ATTENTE)) localStorage.setItem(ATTENTE, avant);
-      localStorage.removeItem('etsc-attente'); localStorage.removeItem('etsc-cache');
-    } catch (e) {}
-  })();
+  /* Reprise des anciennes versions : leurs saisies en attente sont gardées, l'ancienne copie des données est effacée. */
+  FILE.reprendre();
+  try { localStorage.removeItem('etsc-cache'); } catch (e) {}
+
   /* Saisie de terrain : gardée sur le téléphone tant que le serveur ne l'a pas reçue. */
-  function saisir(p, v) {
-    v.at = Date.now(); Object.assign(p, v); attente[p.id] = Object.assign({}, attente[p.id], v);
-    if (!demo) garder(ATTENTE, { u: moi.id, p: attente });
-    return envoyerSaisie(p.id);
+  function retenir(p, v) {
+    v.at = Date.now(); Object.assign(p, v); file.saisies[p.id] = Object.assign({}, file.saisies[p.id], v); delete file.pauses[p.id];
+    if (!demo && !FILE.noter(file.u, p.id, file.saisies[p.id])) A.dire('Téléphone plein : la saisie n’est pas gardée. Libère de la place avant de fermer l’application.');
+  }
+  function saisir(p, v) { retenir(p, v); return envoyerSaisie(p.id); }
+  /* Un refus du serveur n'est pas retenté toutes les 20 s, mais après une pause, une nouvelle saisie ou une ouverture. */
+  function echec(f, cle, e) {
+    f.refus = coupure(e) ? '' : e.message;
+    if (f.refus) f.pauses[cle] = Date.now() + PAUSE;
   }
   async function envoyerSaisie(id) {
-    if (envois[id] || !attente[id]) return;
-    envois[id] = true; const v = attente[id];
-    let parti = false;
-    try {
-      if (!demo && !navigator.onLine) throw new Error('Pas de connexion.');
-      await ETS().enregistrer(id, v); parti = true;
-      if (attente[id] === v) delete attente[id];
-      if (!demo) garder(ATTENTE, { u: moi.id, p: attente });
-    } catch (e) { A.dire(coupure(e) ? 'Pas de réseau. La saisie est gardée et partira toute seule.' : e.message); }
-    envois[id] = false;
-    if (attente[id] && attente[id] !== v) return envoyerSaisie(id);
+    const f = file;
+    if (f.envois[id]) return f.envois[id];
+    if (!f.saisies[id]) return;
+    const v = f.saisies[id];
+    const parti = await (f.envois[id] = (async () => {
+      try {
+        if (!demo && !navigator.onLine) throw new Error('Pas de connexion.');
+        await ETS().enregistrer(id, v);
+        if (f.saisies[id] === v) { delete f.saisies[id]; if (!demo) FILE.noter(f.u, id, null); }
+        return true;
+      } catch (e) { echec(f, id, e); if (f === file) A.dire(coupure(e) ? 'Pas de réseau. La saisie est gardée et partira toute seule.' : e.message); return false; }
+    })());
+    delete f.envois[id];
+    if (f === file && f.saisies[id] && f.saisies[id] !== v) return envoyerSaisie(id);
     return parti;
   }
-  const relancer = () => Object.keys(attente).forEach(envoyerSaisie);
+
+  /* Photo de terrain : gardée sur le téléphone d'abord, envoyée ensuite, retirée une fois rattachée au passage. */
+  async function ajouterPhoto(p, k, fichier) {
+    const f = file, photo = { id: crypto.randomUUID(), u: f.u, passage: p.id, k, at: Date.now() };
+    try {
+      const blob = await reduire(fichier);
+      photo.octets = await blob.arrayBuffer();
+      if (!demo) await FILE.garderPhoto(photo);
+    } catch (e) {
+      if (!photo.octets) return A.dire('Cette photo n’a pas pu être lue. Reprends-la.');
+      A.dire('Téléphone plein : garde l’application ouverte jusqu’à l’envoi de la photo.');
+    }
+    f.photos.push(photo); if (f !== file) return;
+    montrer(); await envoyerPhotos();
+    if (f === file) A.dire(!f.photos.includes(photo) ? 'Photo ajoutée.' : f.refus || 'Pas de réseau. La photo est gardée et partira toute seule.');
+  }
+  const image = f => new Blob([f.octets], { type: 'image/jpeg' });
+  const adresse = f => f.adresse = f.adresse || URL.createObjectURL(image(f));
+  function envoyerPhotos() {
+    const f = file;
+    return f.enCours = f.enCours || (async () => {
+      for (const photo of f.photos.slice()) {
+        if (f !== file || (!demo && !navigator.onLine)) break;
+        if (Date.now() < (f.pauses[photo.id] || 0)) continue;
+        try {
+          const ref = await ETS().envoyerPhoto(photo.passage, image(photo), photo.id);
+          if (f !== file) break;
+          const p = cache?.passages.find(x => x.id === photo.passage);
+          if (!p) throw new Error('Ce passage n’est plus dans votre planning.');
+          if (!(p[photo.k] || []).includes(ref)) retenir(p, { [photo.k]: (p[photo.k] || []).concat(ref) });
+          f.photos.splice(f.photos.indexOf(photo), 1);
+          if (!demo) await FILE.retirerPhoto(photo.id).catch(() => {});
+          envoyerSaisie(p.id); montrer();
+        } catch (e) { echec(f, photo.id, e); if (coupure(e)) break; }
+      }
+    })().finally(() => { f.enCours = null; });
+  }
+  /* Redessine le passage affiché, sans couper une saisie en cours. */
+  const enSaisie = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && document.activeElement.type !== 'file';
+  const montrer = () => { if (cache && A.ici() === 'passage' && !enSaisie()) A.rendre(); };
+
+  const relancer = () => {
+    Object.keys(file.saisies).filter(id => !(Date.now() < file.pauses[id])).forEach(envoyerSaisie);
+    if (file.photos.length) envoyerPhotos();
+  };
   setInterval(() => { if (moi && !demo && navigator.onLine) relancer(); }, 20000);
-  addEventListener('online', () => { if (moi && !demo) { relancer(); A.faire(async () => {}); } });
+  addEventListener('online', () => { if (moi && !demo) { file.pauses = {}; relancer(); if (!enSaisie()) A.faire(async () => {}); } });
+
+  /* Avant une déconnexion : dernier essai d'envoi, puis ce qui reste. Huit secondes au plus, le réseau de chantier peut traîner. */
+  async function resteAEnvoyer() {
+    const f = file; f.pauses = {};
+    const compte = () => ({ saisies: Object.keys(f.saisies).length, photos: f.photos.length });
+    const reste = () => compte().saisies + compte().photos;
+    if (reste() && navigator.onLine) {
+      const tout = (async () => { await envoyerPhotos(); await Promise.all(Object.keys(f.saisies).map(envoyerSaisie)); })();
+      await Promise.race([tout, new Promise(ok => setTimeout(ok, 8000))]);
+    }
+    if (!reste()) return null;
+    const noms = [...new Set(Object.keys(f.saisies).concat(f.photos.map(x => x.passage)))].map(id => {
+      const p = cache?.passages.find(x => x.id === id);
+      return p ? `${p.client}, ${court(p.date)}` : 'Passage retiré du planning';
+    });
+    return { ...compte(), noms, raison: navigator.onLine ? f.refus || 'Le serveur ne répond pas.' : 'Pas de réseau pour le moment.' };
+  }
 
   /* ------------------------------------------------ briques */
   const ligne = (titre, sous, fin = '', aller = '', cls = '', icone = '') => `<${aller ? `button data-aller="${h(aller)}"` : 'div'} class="l ${cls}">${icone ? `<span class="ico">${ic(icone)}</span>` : ''}<span class="m"><b>${h(titre)}</b><span>${h(sous)}</span></span>${fin ? `<span class="f">${fin}</span>` : aller ? '<span class="ch">›</span>' : ''}</${aller ? 'button' : 'div'}>`;
@@ -278,7 +345,7 @@ window.ETSEquipe = A => {
       return tete(p.client, `${p.titre} · ${court(p.date)} ${p.heure}`) +
         `<section class="g centre"><div class="chrono" data-run="${p.run || 0}" data-sec="${p.sec || 0}">${duree(sec)}</div><p class="mute">Temps sur le chantier · prévu ${h(p.duree || '?')}</p>${ecrit && !p.done ? `<button class="cta${p.run ? ' clair' : ''}" data-a="chrono" data-v="${h(p.id)}">${p.run ? 'Mettre en pause' : 'Démarrer'}</button>` : ''}</section>` +
         bloc(CONTROLES.map((x, k) => `<label class="l coche"><span class="m"><b>${x}</b></span><input type="checkbox" data-k="${k}"${c[k] ? ' checked' : ''}${ecrit ? '' : ' disabled'}></label>`).join(''), 'Liste de contrôle') +
-        [['av', 'Photos avant'], ['ap', 'Photos après']].map(g => `<section class="g"><h3>${g[1]}<em>${(p[g[0]] || []).length}</em></h3><div class="photos">${(p[g[0]] || []).map(r => `<img data-ref="${h(r)}" alt="${g[1]}">`).join('')}${ecrit ? `<label class="ajout">${ic('plus')}<input type="file" accept="image/*" capture="environment" data-photo="${g[0]}" aria-label="Ajouter : ${g[1].toLowerCase()}"></label>` : ''}</div></section>`).join('') +
+        [['av', 'Photos avant'], ['ap', 'Photos après']].map(g => `<section class="g"><h3>${g[1]}<em>${(p[g[0]] || []).length}${enAttente(p.id, g[0]).length ? ' · ' + enAttente(p.id, g[0]).length + ' en attente d’envoi' : ''}</em></h3><div class="photos">${(p[g[0]] || []).map(r => `<img data-ref="${h(r)}" alt="${g[1]}">`).join('')}${enAttente(p.id, g[0]).map(f => `<img class="garde" src="${adresse(f)}" alt="${g[1]}, en attente d’envoi">`).join('')}${ecrit ? `<label class="ajout">${ic('plus')}<input type="file" accept="image/*" capture="environment" data-photo="${g[0]}" aria-label="Ajouter : ${g[1].toLowerCase()}"></label>` : ''}</div></section>`).join('') +
         `<section class="g"><h3>Compte rendu</h3><textarea class="champ" id="note" rows="4" maxlength="1500"${ecrit ? '' : ' readonly'} aria-label="Compte rendu">${h(p.n || '')}</textarea></section>` +
         (ecrit ? `<button class="cta" data-a="fini" data-v="${h(p.id)}">${p.done ? 'Rouvrir l’intervention' : 'Marquer terminée'}</button>` : '') +
         (droit('planifier') ? `<div class="duo"><button class="cta clair" data-a="passage-modifier" data-v="${h(p.id)}">Modifier</button><button class="cta clair rouge" data-a="passage-supprimer" data-v="${h(p.id)}">Supprimer</button></div>` : '');
@@ -332,6 +399,7 @@ window.ETSEquipe = A => {
       return tete('Automatisations', 'Règles de surveillance') + bloc(REGLES.map(r => { const n = al.filter(a => a.regle === r).length; return ligne(r, 'Vérifié à chaque ouverture', n ? pastille(String(n), 'att') : pastille('0', 'ok')); }).join(''));
     }
   };
+  const enAttente = (id, k) => file.photos.filter(f => f.passage === id && f.k === k);
   const duree = s => [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, '0')).join(':');
 
   function apres(vue, id) {
@@ -346,15 +414,12 @@ window.ETSEquipe = A => {
     if (refs.length) ETS().adressesPhotos(refs).then(l => document.querySelectorAll('img[data-ref]').forEach(i => { if (l[i.dataset.ref]) i.src = l[i.dataset.ref]; })).catch(() => {});
     const note = () => document.getElementById('note')?.value ?? p.n;
     document.querySelectorAll('[data-k]').forEach(e => { e.onchange = () => { const c = Array.from({ length: 5 }, (_, k) => !!p.c?.[k]); c[+e.dataset.k] = e.checked; saisir(p, { c, n: note() }); }; });
-    const n = document.getElementById('note'); if (n) n.onchange = () => saisir(p, { n: n.value }).then(ok => { if (ok) A.dire('Compte rendu enregistré.'); });
+    const n = document.getElementById('note'); if (n) n.oninput = () => retenir(p, { n: n.value });
+    if (n) n.onchange = () => saisir(p, { n: n.value }).then(ok => { if (ok) A.dire('Compte rendu enregistré.'); });
     document.querySelectorAll('[data-photo]').forEach(e => {
       e.onchange = () => {
         if (!e.files[0]) return;
-        const k = e.dataset.photo;
-        A.faire(async () => {
-          const blob = await reduire(e.files[0]), ref = await ETS().envoyerPhoto(p.id, blob);
-          await saisir(p, { [k]: (p[k] || []).concat(ref), n: p.n });
-        }, 'Photo ajoutée.');
+        ajouterPhoto(p, e.dataset.photo, e.files[0]);
       };
     });
   }
@@ -418,11 +483,14 @@ window.ETSEquipe = A => {
     onglet: v => v === 'client' ? 'clients' : v === 'passage' ? 'planning' : ['home', 'clients', 'planning', 'devis'].includes(v) ? v : 'plus',
     envoi() {},
     async ouvrir(qui, estDemo) {
-      moi = qui; demo = estDemo; cache = null; recherche = ''; segment = {}; semaine = 0; jourChoisi = auj(); attente = {};
-      const a = !demo && lu(ATTENTE); if (a?.u === qui.id) attente = a.p || {};
+      moi = qui; demo = estDemo; cache = null; recherche = ''; segment = {}; semaine = 0; jourChoisi = auj(); file = nouvelleFile(qui.id);
+      if (!demo) { file.saisies = FILE.saisies(qui.id); file.photos = await FILE.photos(qui.id).catch(() => []); }
       await charger(); relancer();
       if (!demo && ETS().surChangement) { this.arreter?.(); this.arreter = ETS().surChangement(() => { if (!document.querySelector('.voile') && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) A.faire(async () => {}); }); }
     },
-    oublier() { this.arreter?.(); this.arreter = null; try { localStorage.removeItem(CACHE); localStorage.removeItem(ATTENTE); } catch (e) {} cache = null; }
+    resteAEnvoyer,
+    effacerAttente: () => demo ? null : FILE.effacer(file.u),
+    /* La copie de lecture part avec la session ; ce que le serveur n'a pas reçu reste, rangé sous son compte. */
+    oublier() { this.arreter?.(); this.arreter = null; try { localStorage.removeItem(CACHE); } catch (e) {} moi = cache = null; file = nouvelleFile(null); }
   };
 };

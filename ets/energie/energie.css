@@ -1,0 +1,7 @@
+/* Économie d'énergie : le verre garde son aspect, seuls les mouvements s'arrêtent. */
+html[data-energie=eco] *,html[data-energie=eco] ::before,html[data-energie=eco] ::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.ets-energie-choix{display:flex;gap:4px;padding:3px;border-radius:12px;background:rgba(127,140,160,.20)}
+.ets-energie-choix button{flex:1;min-height:36px;padding:0 6px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}
+.ets-energie-choix button[aria-pressed=true]{background:rgba(243,240,232,.92);color:#202725;font-weight:600}
+.ets-energie-choix button:focus-visible{outline:2px solid var(--ets-clair,#A9B9D1);outline-offset:2px}
+.ets-energie small{display:block;margin-top:6px;font-size:11.5px;opacity:.8}

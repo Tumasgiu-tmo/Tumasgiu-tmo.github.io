@@ -32,12 +32,12 @@
   const systeme = matchMedia('(prefers-color-scheme: dark)');
   let yeux = lire('etsapp-yeux', '0') === '1', fondPret = false;
   function theme() {
-    const n = yeux || systeme.matches;
+    const n = yeux || systeme.matches || window.ETSFonds?.moment?.() !== 'reel';
     document.documentElement.dataset.theme = n ? 'sombre' : 'clair';
     document.querySelectorAll('meta[name=theme-color]').forEach(m => { m.content = n ? '#141A26' : '#E9EDF4'; });
   }
   function reposDesYeux(v) {
-    yeux = v; ecrire('etsapp-yeux', v ? '1' : '0'); theme();
+    yeux = v; ecrire('etsapp-yeux', v ? '1' : '0'); theme(); document.documentElement.classList.toggle('ets-nuit', v);
     if (fondPret && window.ETSFonds?.nuit) ETSFonds.nuit(v);
     $.querySelector('.rond.lune')?.setAttribute('aria-pressed', String(v));
   }
@@ -59,10 +59,10 @@
     }, 120);
   }
   document.addEventListener('ets-clarte', voiler);
-  document.addEventListener('ets-fond', voiler);
+  document.addEventListener('ets-fond', () => { theme(); voiler(); });
 
   /* ------------------------------------------------ outils communs */
-  const tete = (t, s = '', avatar = false) => `<header class="tt"><div>${s ? `<small>${esc(s)}</small>` : ''}<h1>${esc(t)}</h1></div>${avatar ? `<button class="av" data-aller="reglages" aria-label="Mon compte">${esc(initiales(moi?.nom))}</button>` : ''}</header>`;
+  const tete = (t, s = '', avatar = false) => `<header class="tt"><div>${s ? `<small>${avatar ? '<img class="marque nuit" src="logo-blanc.png" alt="ETS"><img class="marque jour" src="logo-noir.png" alt="ETS">' : ''}${esc(s)}</small>` : ''}<h1>${esc(t)}</h1></div>${avatar ? `<button class="av" data-aller="reglages" aria-label="Mon compte">${esc(initiales(moi?.nom))}</button>` : ''}</header>`;
   function dire(t) {
     info = t;
     let el = document.querySelector('.toast');
@@ -147,7 +147,7 @@
     let corps = reglage ? reglages() : (espace.vues[vue] || espace.vues.home)(params);
     const nav = onglets(), actif = espace.onglet ? espace.onglet(vue) : vue === 'reglages' ? 'moi' : vue;
     $.innerHTML = `${demo ? '<div class="demo">Démonstration · données d’exemple, rien n’est envoyé</div>' : ''}<main class="${espace === equipe ? '' : 'client'}${vue === 'home' ? ' accueil' : ''}"><div class="col">${erreur ? `<p class="erreur" role="alert">${esc(erreur)}</p>` : ''}${corps}</div></main>
-      ${vue === 'home' ? `<button class="rond lune" aria-label="Repos des yeux" aria-pressed="${yeux}">${ic('lune')}</button><button class="rond paysage" aria-label="Fond d’écran">${ic('image')}</button>` : ''}
+      ${vue === 'home' ? `<button class="rond lune" aria-label="Repos des yeux" aria-pressed="${yeux}">${ic('lune')}</button>${espace === client ? '' : `<button class="rond paysage" aria-label="Fond d’écran">${ic('image')}</button>`}` : ''}
       <nav class="barre g" aria-label="Navigation">${nav.map(n => `<button data-aller="${n[0]}" class="${actif === n[0] ? 'on' : ''}"${actif === n[0] ? ' aria-current="page"' : ''}>${ic(n[1])}<span>${n[2]}</span></button>`).join('')}</nav>`;
     $.querySelector('main').scrollTop = y;
     const lune = $.querySelector('.rond.lune'), paysage = $.querySelector('.rond.paysage');
@@ -161,7 +161,7 @@
   }
 
   /* ------------------------------------------------ réglages communs */
-  const ICONES = [['Nuit', '#16171C', '#F3F0E8'], ['Ivoire', '#F3F0E8', '#16171C'], ['Bleu', '#46597A', '#FFFFFF'], ['Bleu nuit', '#2F3F5A', '#A9B9D1'], ['Jardin', '#7A9B8E', '#FFFFFF'], ['Craie', '#FFFFFF', '#46597A']];
+  const ICONES = [['Nuit', '#16171C', '#F3F0E8'], ['Ivoire', '#F3F0E8', '#16171C'], ['Bleu', '#46597A', '#FFFFFF'], ['Bleu nuit', '#2F3F5A', '#A9B9D1'], ['Jardin', '#7C8599', '#FFFFFF'], ['Craie', '#FFFFFF', '#46597A']];
   const CUBE = ['M0 143Q0 111 28 95L175 13Q198 0 221 13L379 100Q396 110 379 120L198 222 18 120Q0 110 0 143Z', 'M0 200L198 310 396 200V245L198 356 0 245Z', 'M0 290L198 400 396 290V298Q396 330 368 346L221 428Q198 441 175 428L28 346Q0 330 0 298Z'];
   const cube = c => `<svg viewBox="-122 -100 640 640" aria-hidden="true">${CUBE.map((d, i) => `<path d="${d}" fill="${c}"${i === 1 ? ' opacity=".75"' : ''}/>`).join('')}</svg>`;
   function appliquerIcone() {
@@ -181,6 +181,7 @@
     return haut + `<h2 class="titre-section">Icône de l’application</h2><div class="g"><div class="logos">${ICONES.map(c => `<button data-a="icone" data-v="${c[0]}" aria-pressed="${c[0] === choisi}"><i style="background:${c[1]}">${cube(c[2])}</i>${c[0]}</button>`).join('')}</div>
       <p class="s mute">Choisis la couleur avant d’ajouter ETS à l’écran d’accueil : le téléphone garde l’icône du moment de l’ajout.</p></div>
       <h2 class="titre-section">Affichage</h2><div class="g"><p>Le mode jour ou nuit suit le téléphone.</p><p class="s mute">Repos des yeux : appuie fort, ou longtemps, sur la lune de l’accueil. Le fond passe en nuit étoilée.</p></div>
+      <p class="s mute centre">Logiciel entièrement étudié et développé par Cintu Communication.</p>
       ${moi.espace === 'client' ? '' : `<button class="cta sombre" data-a="deconnexion">Se déconnecter</button>${moi.statut === 'CEO' ? '<p class="s note centre">Le compte CEO ne se supprime pas ici : sans lui, plus personne ne gère les accès.</p>' : '<button class="lien rouge" data-a="supprimer-compte">Supprimer mon compte</button>'}`}`;
   }
 
@@ -191,6 +192,8 @@
     equipe = equipe || window.ETSEquipe(A);
     api = estDemo ? window.ETSDemo.equipe(qui) : window.ETS;
     espace = qui.espace === 'client' ? client : equipe;
+    // L'espace client est une application simple : pas de paysage animé derrière.
+    document.documentElement.classList.toggle('sans-fond', espace === client);
     try { await espace.ouvrir(qui, estDemo); }
     catch (e) { moi = espace = null; throw e; }
     vue = 'home'; params = null; profondeur = 0; erreur = '';
@@ -199,6 +202,23 @@
   async function sortir() {
     if (!demo) { equipe?.oublier(); await window.ETS.deconnexion(); }
     moi = espace = null; demo = false; api = window.ETS; connecte = 'connexion'; history.replaceState(null, '');
+  }
+
+  /* Déconnexion de l'équipe : on envoie d'abord ce qui attend, et on prévient s'il en reste. Rien n'est effacé sans un oui. */
+  async function quitter() {
+    if (occupe) return;
+    let reste = null;
+    if (!demo) {
+      occupe = true;
+      try { reste = await equipe.resteAEnvoyer(); } finally { occupe = false; }
+    }
+    if (!reste) return faire(sortir);
+    const mots = [reste.saisies && `${reste.saisies} compte${reste.saisies > 1 ? 's rendus' : ' rendu'}`, reste.photos && `${reste.photos} photo${reste.photos > 1 ? 's' : ''}`].filter(Boolean).join(' et ');
+    const x = feuille(`<h2>Pas encore envoyé : ${mots}</h2><p>${esc(reste.raison)} ${esc(reste.noms.join(' · '))}.</p>
+      <p>Si tu te déconnectes, tout reste gardé sur ce téléphone et partira à ta prochaine connexion avec ce compte.</p>
+      <form class="pile"><button class="cta" data-garder>Garder et se déconnecter</button></form><button type="button" class="cta clair" data-rester>Rester connecté</button><button type="button" class="lien rouge" data-effacer>Effacer et se déconnecter</button>`, () => faire(sortir));
+    x.el.querySelector('[data-rester]').addEventListener('click', x.fermer);
+    x.el.querySelector('[data-effacer]').addEventListener('click', () => { x.fermer(); setTimeout(() => confirmer(`Effacer définitivement ${mots} ? Le serveur ne les a pas reçus.`, 'Effacer et se déconnecter', () => faire(async () => { await equipe.effacerAttente(); await sortir(); })), 80); });
   }
 
   const A = {
@@ -233,8 +253,8 @@
     if (a === 'vers') { const f = $.querySelector('input[type=email]'); if (f) brouillonCo.email = f.value.trim(); connecte = v; erreur = ''; return rendre(); }
     if (a === 'demo') return faire(async () => entrer(window.ETSDemo.compte(v), true));
     if (a === 'icone') { ecrire('etsapp-icone', v); appliquerIcone(); return rendre(); }
-    if (a === 'deconnexion') return faire(sortir);
-    if (a === 'supprimer-compte') return confirmer('Supprimer définitivement ton compte ? Cette action ne peut pas être annulée.', 'Supprimer mon compte', () => faire(async () => { await api.supprimerCompte(); await sortir(); }));
+    if (a === 'deconnexion') return quitter();
+    if (a === 'supprimer-compte') return confirmer('Supprimer définitivement ton compte ? Cette action ne peut pas être annulée.', 'Supprimer mon compte', () => faire(async () => { await api.supprimerCompte(); await equipe.effacerAttente(); await sortir(); }));
     espace?.clic(a, v, b, e);
   });
   document.addEventListener('visibilitychange', () => {
@@ -258,7 +278,7 @@
     const ok = await ETSFonds.demarrer({ dossier: 'fonds/' });
     if (!ok) return;
     fondPret = true;
-    ETSFonds.bouton({ dossier: 'fonds/', racines: '#app', pieces: '.g, .barre, .rond' });
+    ETSFonds.bouton({ dossier: 'fonds/', racines: '#app', pieces: '.g, .barre, .rond:not(.paysage)' });
     if (yeux) ETSFonds.nuit(true);
     voiler();
   }

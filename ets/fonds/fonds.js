@@ -11,10 +11,18 @@
      eau : 0 aucune, 1 mer, 2 lac miroir */
   var FONDS = [
     { id: 'parata', nom: 'Côte de la Parata', lieu: 'Ajaccio, Corse', sol: 0.4389, gain: [2.0, 1.9, 1.75], brume: 0.9, ancre: [0.35, 0.5], eau: 1, soleil: [0.30, 0.86] },
-    { id: 'arbre', nom: "L'arbre", lieu: 'Prairie', sol: 0.823, gain: [1.05, 1.1, 1.15], brume: 0.7, ancre: [0.6, 0.8], eau: 0, soleil: [0.06, 0.94] },
+    { id: 'arbre', nom: "L'arbre", lieu: 'Prairie', sol: 0.823, gain: [1.05, 1.1, 1.15], brume: 0.7, ancre: [0.6, 0.8], eau: 0, soleil: [0.06, 0.94], cache: true },
     { id: 'canyon', nom: 'Les canyons', lieu: 'Monument Valley', sol: 0.70, gain: [1.0, 1.02, 1.08], brume: 0.75, ancre: [0.4, 0.8], eau: 0, soleil: [0.16, 0.72] },
     { id: 'montagne', nom: 'La montagne au loin', lieu: 'Sommet enneigé', sol: 0.62, gain: [1.55, 1.5, 1.45], brume: 0.5, ancre: [0.5, 0.7], eau: 0, soleil: [0.05, 0.95] },
-    { id: 'lac', nom: 'Le lac', lieu: 'Arbre dans l’eau', sol: 0.6309, gain: [1.35, 1.75, 1.0], brume: 0.8, ancre: [0.35, 0.65], eau: 2, soleil: [0.12, 0.9] }
+    { id: 'lac', nom: 'Le lac', lieu: 'Arbre dans l’eau', sol: 0.6309, gain: [1.35, 1.75, 1.0], brume: 0.8, ancre: [0.35, 0.65], eau: 2, soleil: [0.12, 0.9], cache: true },
+    /* photos fixes en haute définition (Unsplash), montrées telles quelles */
+    { id: 'cimes', nom: 'Au-dessus des nuages', lieu: 'Alpes', photo: true },
+    { id: 'plage', nom: 'La plage au soleil', lieu: 'Bord de mer', photo: true },
+    { id: 'moraine', nom: 'Le lac rose', lieu: 'Montagnes', photo: true },
+    { id: 'ecosse', nom: 'Les collines', lieu: 'Soleil et brume', photo: true },
+    { id: 'chalet', nom: 'Le chalet sur l’eau', lieu: 'Lac de montagne', photo: true },
+    { id: 'vallee', nom: 'La grande vallée', lieu: 'Sommets et sapins', photo: true },
+    { id: 'voielactee', nom: 'La voie lactée', lieu: 'Nuit étoilée', photo: true }
   ];
 
   /* ---------- astronomie (formules usuelles, précision de l'ordre du degré) ---------- */
@@ -427,6 +435,13 @@ void main(){
   }
   function charger(E, id) {
     E.voulu = id;
+    var F = pareil(id);
+    if (F && F.photo) return image(E.fichier(id + '.webp')).then(function (im) {
+      if (E.voulu !== id || E !== etat) return;
+      if (!E.photo) { E.photo = document.createElement('div'); E.photo.className = 'ets-fond ets-photo'; E.photo.setAttribute('aria-hidden', 'true'); E.photo.style.cssText = 'position:fixed;inset:0;z-index:-1;pointer-events:none;background:center/cover no-repeat;transition:filter .8s'; E.toile.after(E.photo); }
+      E.photo.style.backgroundImage = 'url("' + im.src + '")'; E.photo.hidden = false; E.toile.style.display = 'none'; E.pret = id; annoncer(E);
+    });
+    if (E.photo) E.photo.hidden = true; E.toile.style.display = '';
     return Promise.all([image(E.fichier(id + '.webp')), image(E.fichier(id + '-m.webp'))]).then(function (I) {
       if (E.voulu !== id || E !== etat) return;
       var gl = E.gl, anc = E.tex; E.tex = I.map(function (im, k) {
@@ -438,10 +453,13 @@ void main(){
     });
   }
 
+  /* Lumière du paysage : 'couchant' (de base) tient le même coucher de soleil toute la journée, 'reel' suit l'heure. */
+  var COUCHANT = Date.UTC(2026, 11, 26, 15, 27);
+  function present(E) { return E.moment === 'reel' ? Date.now() : COUCHANT; }
   function maintenant(E) {
     if (E.heure) return new Date(E.heure.valueOf());
-    var N = E.nuit; if (!N) return new Date();
-    var k = pas(0, 1, (performance.now() - N.debut) / N.duree), vers = N.vers == null ? Date.now() : N.vers;
+    var N = E.nuit; if (!N) return new Date(present(E));
+    var k = pas(0, 1, (performance.now() - N.debut) / N.duree), vers = N.vers == null ? present(E) : N.vers;
     return new Date(N.de + (vers - N.de) * k);
   }
   /* ---------- nuit étoilée à la demande, à part de l'heure réelle et du mode nuit des modules ---------- */
@@ -484,8 +502,8 @@ void main(){
     return L.map(function (q) { return { c: q, l: lumiere(q[0], q[1], q[2]) }; }).sort(function (m, n) { return m.l - n.l; });
   }
   function mesurer(E) {
-    var c = E.toile, r = Math.min(global.devicePixelRatio || 1, 1.5) * E.qualite, l = c.clientWidth || global.innerWidth, h = c.clientHeight || global.innerHeight;
-    r = Math.min(r, 2560 / l); var w = Math.max(2, Math.round(l * r)), k = Math.max(2, Math.round(h * r));
+    var c = E.toile, r = Math.min(global.devicePixelRatio || 1, 2) * E.qualite, l = c.clientWidth || global.innerWidth, h = c.clientHeight || global.innerHeight;
+    r = Math.min(r, 3840 / l); var w = Math.max(2, Math.round(l * r)), k = Math.max(2, Math.round(h * r));
     if (c.width !== w || c.height !== k) { c.width = w; c.height = k; }
   }
   function reglerCiel(E, K, F, u, d) {
@@ -516,7 +534,7 @@ void main(){
   }
   function nuees(E, avance) { return ((E.essai != null ? E.essai : Date.now() / 1000) % 86400 + (avance || 0)) * (E.mode === 'vivant' ? 0.0085 : 0.0022); }
   function dessiner(E) {
-    var gl = E.gl, F = pareil(E.pret); if (!F || gl.isContextLost()) return;
+    var gl = E.gl, F = pareil(E.pret); if (!F || F.photo || gl.isContextLost()) return;
     mesurer(E); var d = maintenant(E), ms = d.valueOf(), n = performance.now();
     if (!E.calcul || Math.abs(ms - E.calcul.ms) > 15e3) {
       if (E.calcul && Math.abs(ms - E.calcul.ms) > 6e4) E.bande = -1;
@@ -605,11 +623,20 @@ void main(){
 
   var CLE = 'ets-fond-2';   /* 2 : l'animation est devenue le réglage de départ */
   function lireChoix(o) { try { return o.memoire ? o.memoire.lire() : JSON.parse(localStorage.getItem(CLE)); } catch (e) { return null; } }
-  function garder() { if (!etat) return; var c = { fond: etat.choix, mode: etat.mode }; try { etat.memoire ? etat.memoire.ecrire(c) : localStorage.setItem(CLE, JSON.stringify(c)); } catch (e) { /* choix non gardé */ } }
-  function resoudre(E, id) { return id === 'auto' ? FONDS[jourLocal(maintenant(E)) % FONDS.length].id : id; }
+  function garder() { if (!etat) return; var c = { fond: etat.choix, mode: etat.voulue || etat.mode, moment: etat.moment }; try { etat.memoire ? etat.memoire.ecrire(c) : localStorage.setItem(CLE, JSON.stringify(c)); } catch (e) { /* choix non gardé */ } }
+  /* Économie d'énergie : image fixe, sans perdre l'animation choisie (E.voulue), qui revient ensuite. */
+  function economiser(E, v) {
+    if (!E || !!v === !!E.voulue) return;
+    if (v) { E.voulue = E.mode; E.mode = 'fixe'; E.filante = E.avion = E.oiseaux = null; if (E.nuit) E.nuit.duree = 1; } else { E.mode = E.voulue; E.voulue = null; }
+    E.bande = -1; prochaine(E); planifier(E, 0); annoncer(E);
+  }
+  function enEco() { return !!(global.ETSEnergie && global.ETSEnergie.eco()); }
+  document.addEventListener('ets-energie', function () { economiser(etat, enEco()); });
+  document.addEventListener('ets-energie-essai', function (e) { economiser(etat, e.detail || enEco()); });
+  function resoudre(E, id) { var L = FONDS.filter(function (f) { return !f.cache; }); return id === 'auto' ? L[jourLocal(E.moment === 'reel' ? maintenant(E) : new Date()) % L.length].id : id; }
 
   var API = {
-    fonds: FONDS.map(function (f) { return { id: f.id, nom: f.nom, lieu: f.lieu }; }),
+    fonds: FONDS.filter(function (f) { return !f.cache; }).map(function (f) { return { id: f.id, nom: f.nom, lieu: f.lieu }; }),
     demarrer: function (o) {
       o = o || {}; if (etat) API.arreter();
       var garde = lireChoix(o) || {}, c = document.createElement('canvas'), dossier = o.dossier || 'fonds/';
@@ -618,9 +645,9 @@ void main(){
       var gl = c.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: !!o.capture });
       if (!gl) return Promise.resolve(false);           /* l'image fixe du CRM reste en place */
       var E = etat = { toile: c, gl: gl, lat: o.lat == null ? 42.1 : o.lat, lon: o.lon == null ? 9.5 : o.lon, heure: null, images: 0, qualite: 1, memoire: o.memoire,
-        palier: 0, suivi: [], bande: -1, fondu0: -1, essai: null, mode: garde.mode || o.mode || 'vivant', choix: garde.fond || o.fond || 'parata', nuages: o.nuages, fichier: o.fichier || function (n) { return dossier + n; },
+        palier: 0, suivi: [], bande: -1, fondu0: -1, essai: null, mode: garde.mode || o.mode || 'vivant', moment: garde.moment || o.moment || 'couchant', choix: garde.fond || o.fond || 'parata', nuages: o.nuages, fichier: o.fichier || function (n) { return dossier + n; },
         repos: !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) };
-      if (E.choix !== 'auto' && !pareil(E.choix)) E.choix = 'parata';
+      if (E.choix !== 'auto' && (!pareil(E.choix) || pareil(E.choix).cache)) E.choix = 'parata';
       if (E.repos && !garde.mode) E.mode = 'calme';   /* réglage « moins d'animations » de l'ordinateur, sauf choix contraire ici */
       try { preparer(E); } catch (e) { console.warn(e.message); etat = null; return Promise.resolve(false); }
       prochaine(E); E.aAvion = dans(12, 40); E.aOiseaux = dans(3, 12); (o.cible || document.body).prepend(c);
@@ -629,7 +656,7 @@ void main(){
       document.addEventListener('visibilitychange', E.visible);
       c.addEventListener('webglcontextlost', function (e) { e.preventDefault(); });
       c.addEventListener('webglcontextrestored', function () { if (E === etat) { preparer(E); charger(E, resoudre(E, E.choix)).then(E.taille).catch(function () {}); } });
-      return charger(E, resoudre(E, E.choix)).then(function () { if (E !== etat) return false; jauger(E); planifier(E, 0); return true; },
+      return charger(E, resoudre(E, E.choix)).then(function () { if (E !== etat) return false; jauger(E); planifier(E, 0); economiser(E, enEco()); return true; },
         function (e) { console.warn(e.message); API.arreter(); return false; });
     },
     arreter: function () {
@@ -639,16 +666,22 @@ void main(){
       document.documentElement.removeAttribute('data-fond');
     },
     choisir: function (id) { if (!etat || (id !== 'auto' && !pareil(id))) return Promise.resolve(false); etat.choix = id; garder(); var r = resoudre(etat, id); return r === etat.pret ? Promise.resolve(true) : charger(etat, r).then(function () { return true; }); },
-    mode: function (m) { if (!etat || ['calme', 'vivant', 'fixe'].indexOf(m) < 0) return; etat.mode = m; etat.bande = -1; prochaine(etat); garder(); planifier(etat, 0); annoncer(etat); },
+    mode: function (m) { if (!etat || ['calme', 'vivant', 'fixe'].indexOf(m) < 0) return; if (etat.voulue) { etat.voulue = m; garder(); return annoncer(etat); } etat.mode = m; etat.bande = -1; prochaine(etat); garder(); planifier(etat, 0); annoncer(etat); },
     /* Aperçu d'une autre heure : une Date, ou null pour revenir à l'heure réelle. */
     heure: function (d) { if (!etat) return; etat.heure = d; etat.net = true; if (!d) etat.bande = -1; planifier(etat, 0); },
-    /* 'jour', 'crepuscule' ou 'nuit' à l'heure réelle, même avant demarrer(). */
-    dehors: function () { var h = hauteurSoleil(etat || { lat: 42.1, lon: 9.5 }, Date.now()); return h > 6 ? 'jour' : h > -5 ? 'crepuscule' : 'nuit'; },
+    /* 'couchant' ou 'reel'. Sans argument : le choix gardé, même avant demarrer(). */
+    moment: function (m) {
+      if (m === undefined) return etat ? etat.moment : (lireChoix({}) || {}).moment || 'couchant';
+      if (!etat || ['couchant', 'reel'].indexOf(m) < 0 || m === etat.moment) return; etat.moment = m; etat.heure = null; etat.nuit = null; etat.net = true; etat.bande = -1; garder(); planifier(etat, 0); annoncer(etat);
+    },
+    present: function () { return new Date(present(etat || { moment: API.moment() })); },
+    /* 'jour', 'crepuscule' ou 'nuit' à l'heure montrée, même avant demarrer(). */
+    dehors: function () { var E = etat || { lat: 42.1, lon: 9.5, moment: API.moment() }, h = hauteurSoleil(E, present(E)); return h > 6 ? 'jour' : h > -5 ? 'crepuscule' : 'nuit'; },
     /* Fait tomber la nuit étoilée (true) ou revient à l'heure réelle (false). Une heure choisie à la main reste prioritaire. */
     nuit: function (v) {
       var E = etat; if (!E) return false; if (v === undefined) return !!E.nuit && E.nuit.vers != null; if (!!v === (!!E.nuit && E.nuit.vers != null)) return !!v;
       var tenue = E.heure; E.heure = null; var t = maintenant(E).valueOf(); E.heure = tenue;
-      E.nuit = { de: t, vers: v ? heureDeNuit(E, Date.now()) : null, debut: performance.now(), duree: E.repos ? 1 : 2600 };
+      E.nuit = { de: t, vers: v ? heureDeNuit(E, present(E)) : null, debut: performance.now(), duree: E.repos || E.voulue ? 1 : 2600 };
       E.net = true; planifier(E, 0); annoncer(E); return !!v;
     },
     /* Luminance WCAG (0 à 1) du paysage derrière un élément. */
@@ -666,10 +699,10 @@ void main(){
         if (k >= vise || a >= maxi) return { opacite: Math.round(a * 100) / 100, contraste: Math.round(k * 100) / 100 };
       }
     },
-    etoileFilante: function () { if (etat && etat.pret) lancerFilante(etat); },
+    etoileFilante: function () { if (etat && etat.pret && !etat.voulue) lancerFilante(etat); },
     avion: function () { if (etat && etat.pret && etat.mode === 'vivant') { lancerAvion(etat); planifier(etat, 0); } },
     oiseaux: function () { if (etat && etat.pret && etat.mode === 'vivant') lancerOiseaux(etat); },
-    etat: function () { return etat && etat.calcul ? { fond: etat.pret, choix: etat.choix, mode: etat.mode, ambiance: etat.ambiance, nuit: API.nuit(), palier: etat.palier, repos: etat.repos, cout: etat.cout, images: etat.images, soleil: etat.calcul.S.h, lune: etat.calcul.L.h, luneEclairee: etat.calcul.part } : null; },
+    etat: function () { return etat && etat.calcul ? { fond: etat.pret, choix: etat.choix, moment: etat.moment, mode: etat.voulue || etat.mode, eco: !!etat.voulue, ambiance: etat.ambiance, nuit: API.nuit(), palier: etat.palier, repos: etat.repos, cout: etat.cout, images: etat.images, soleil: etat.calcul.S.h, lune: etat.calcul.L.h, luneEclairee: etat.calcul.part } : null; },
     _image: function (o) { var E = etat; clearTimeout(E.minuterie); if (E.prevu) cancelAnimationFrame(E.prevu); if (o.heure) E.heure = o.heure; if ('nuages' in o) E.nuages = o.nuages; if (o.mode) E.mode = o.mode; if ('t' in o) E.essai = o.t; if (o.qualite) E.qualite = o.qualite; E.filante = o.filante || null; E.avion = o.avion || null; E.oiseaux = o.oiseaux || null; E.calcul = null; E.bande = -1; dessiner(E); }
   };
   global.ETSFonds = API;

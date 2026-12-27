@@ -108,9 +108,11 @@
     },
     async supprimerPassage(id) { verifier(await sb.from('passages').delete().eq('id', id)); },
 
-    async envoyerPhoto(idPassage, blob) {
-      const ref = `${idPassage}/${crypto.randomUUID()}.jpg`;
-      verifier(await sb.storage.from('photos').upload(ref, blob, { contentType: 'image/jpeg' }));
+    async envoyerPhoto(idPassage, blob, nom = crypto.randomUUID()) {
+      const ref = `${idPassage}/${nom}.jpg`;
+      const r = await sb.storage.from('photos').upload(ref, blob, { contentType: 'image/jpeg' });
+      // 409 : déjà reçue lors d'un essai dont la réponse s'est perdue.
+      if (![r.error?.statusCode, r.error?.status].map(String).includes('409')) verifier(r);
       return ref;
     },
     async adressesPhotos(refs) {

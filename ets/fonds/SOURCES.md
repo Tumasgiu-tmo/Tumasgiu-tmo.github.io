@@ -12,3 +12,7 @@ Dans chaque photo, le ciel d'origine a été retiré.
 | lac | https://images.unsplash.com/photo-1494500764479-0c8f2919a3d8 | Licence Unsplash, idem |
 
 Mention à garder dans les crédits du logiciel : « Côte de la Parata : d'après une photo de Pierre Bona, CC BY-SA 3.0, Wikimedia Commons. Autres paysages : Unsplash. »
+
+Photos fixes ajoutées le 27/12/2026 (Licence Unsplash, auteurs non relevés, https://images.unsplash.com/photo-<id>) :
+cimes 1506905925346-21bda4d32df4 ; plage 1507525428034-b723cf961d3e ; moraine 1493246507139-91e8fad9978e ; ecosse 1470071459604-3b5ec3a7fe05 ; chalet 1470770841072-f978cf4d019e ; vallee 1464822759023-fed622ff2c3b ; voielactee 1519681393784-d120267933ba.
+« L'arbre » et « Le lac » sont retirés du choix (fichiers conservés).
