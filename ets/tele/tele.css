@@ -1,0 +1,60 @@
+/* Mode télé : lisible à trois mètres une fois l'écran recopié. Toutes les tailles suivent la hauteur de l'écran. */
+/* La télé reste en texte clair, même quand le téléphone est en mode jour. */
+html.tele-active{--t:#F2F4FA;--t2:rgba(242,244,250,.72);--l:rgba(255,255,255,.12);--b:rgba(255,255,255,.16);--v2:rgba(255,255,255,.09);color-scheme:dark}
+html.tele-active :is(.ets-fond-bouton,.ets-fond-tiroir){display:none!important}
+.tele{flex:1;min-height:0;display:flex;flex-direction:column;gap:.6em;color:#F2F4FA;text-shadow:0 1px 3px rgba(4,8,20,.55);
+  font-size:calc(100vh / 24);font-size:calc(100dvh / 24);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;
+  padding:max(.7em,env(safe-area-inset-top)) max(.9em,env(safe-area-inset-right)) max(.5em,env(safe-area-inset-bottom)) max(.9em,env(safe-area-inset-left))}
+.tele-tete{display:flex;align-items:center;gap:.6em;font-weight:650;min-height:1.5em}
+.tele-tete img{height:1.15em;width:auto}
+.tele-tete em{font-style:normal;font-size:.58em;padding:.25em .75em;border-radius:99px;background:rgba(18,26,46,.55);border:1px solid rgba(255,255,255,.22)}
+.tele-tete time{margin-left:auto;font-variant-numeric:tabular-nums;font-size:1.15em}
+.tele-scene{flex:1;min-height:0;display:grid;gap:.55em;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:minmax(0,1fr)}
+.tele-scene.vue-semaine{grid-template-columns:repeat(7,minmax(0,1fr));gap:.35em}
+.tele-scene.vue-traiter{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tele-scene .g{display:flex;flex-direction:column;gap:.05em;min-height:0;min-width:0;width:auto;overflow:hidden;padding:.65em .8em;border-radius:1em}
+.tele h2{font-size:.9em;font-weight:700;margin:0 0 .2em}
+.tele-cadran{justify-content:center}
+.tele-grande-heure{font-size:3.9em;font-weight:700;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+.tele-total{font-size:2.2em;font-weight:750;letter-spacing:-.03em;line-height:1.1;margin-top:.1em;font-variant-numeric:tabular-nums}
+.tele-date{font-size:.82em;color:rgba(242,244,250,.82)}
+.tele-date::first-letter{text-transform:uppercase}
+.tele-chiffres{display:flex;flex-wrap:wrap;gap:.4em 1.1em;margin-top:.9em}
+.tele-chiffres b{display:block;font-size:1.6em;font-weight:750;line-height:1.05}
+.tele-chiffres span{display:block;font-size:.6em;color:rgba(242,244,250,.78)}
+.tele-l{display:flex;align-items:center;gap:.55em;padding:.34em 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.tele-l:last-of-type{border-bottom:0}
+.tele-l.jardin,.tele-l.terrasse,.tele-l.allee,.tele-l.tout{border-left:.18em solid var(--s);padding-left:.5em}
+.tele-h{font-size:.8em;font-variant-numeric:tabular-nums}
+.tele-m{flex:1;min-width:0}
+.tele-m>b,.tele-m>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tele-m>b{font-size:.78em;font-weight:650}
+.tele-m>span{font-size:.6em;color:rgba(242,244,250,.76)}
+.tele-f{font-size:.78em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tele .p{font-size:.6em;padding:.3em .8em}
+.tele-scene .tele-jour{padding:.5em .4em;gap:.3em}
+.tele-scene .tele-jour.on{border-color:rgba(255,255,255,.65);background:#2C3A5E}
+.tele-jour h3{display:flex;flex-direction:column;align-items:center;margin:0;font-size:1em;gap:0}
+.tele-jour h3 span{font-size:.62em;text-transform:uppercase;letter-spacing:.04em;color:rgba(242,244,250,.75)}
+.tele-jour h3 b{font-size:1.15em;line-height:1.1}
+.tele-jour .tele-rien,.tele-jour .tele-plus{text-align:center}
+.tele-c{font-size:.7em;line-height:1.25;padding:.35em .45em;border-radius:.6em;background:rgba(255,255,255,.1);border-left:.25em solid var(--s,#2B2B2F)}
+.tele-c b{display:block;font-variant-numeric:tabular-nums}
+.tele-c span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tele-rien,.tele-plus{font-size:.66em;color:rgba(242,244,250,.72);padding:.2em 0}
+.tele-pied{display:flex;align-items:center;gap:.3em;transition:opacity .6s}
+.tele.calme .tele-pied{opacity:0;pointer-events:none}
+.tele-pied button{position:relative;overflow:hidden;font-size:.66em;font-weight:650;white-space:nowrap;padding:.8em 1.15em;border-radius:99px;background:rgba(18,26,46,.55);border:1px solid rgba(255,255,255,.22);color:#F2F4FA}
+.tele-pied button.on,.tele-pied button[aria-pressed=true]{background:rgba(255,255,255,.92);color:#1C2436;text-shadow:none}
+.tele-pied i{position:absolute;left:0;bottom:0;width:100%;height:.22em;background:#46597A;transform-origin:left;animation:tele-avance linear forwards}
+@keyframes tele-avance{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tele-vide{flex:1}
+.tele-portrait{display:none}
+.rond.tele-bouton{left:calc(50% - 27px)}
+/* De la place sous la page pour les trois boutons ronds, sinon celui du milieu cache du texte. */
+main.accueil:has(~ .tele-bouton){margin-bottom:calc(max(14px,env(safe-area-inset-bottom)) + 142px);padding-bottom:10px}
+@media (orientation:portrait){
+  .tele{display:none}
+  .tele-portrait{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
+  .tele-portrait .g{max-width:420px;display:flex;flex-direction:column;gap:12px;text-align:center}
+}

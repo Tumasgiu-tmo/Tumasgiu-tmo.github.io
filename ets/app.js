@@ -19,7 +19,8 @@
     bank: '<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"/>', folder: '<path d="M3 6h6l2 3h10v10H3z"/>', bell: '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',
     eden: '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>', auto: '<path d="M13 2L4 14h7l-1 8 10-13h-7z"/>',
     lune: '<path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/>', image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l6-5 4 3 3-2 4 4"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>', team: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-8 16-8 16 0"/>'
+    plus: '<path d="M12 5v14M5 12h14"/>', team: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-8 16-8 16 0"/>',
+    tele: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>'
   };
   const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
   const initiales = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(m => m[0]).join('').toUpperCase();
@@ -141,13 +142,16 @@
 
   /* ------------------------------------------------ rendu */
   function rendre() {
+    const tele = vue === 'tele' && !!moi && espace === equipe && !!equipe?.pret() && !!window.ETSTele;
+    if (!tele) window.ETSTele?.arreter();
     if (!moi || !espace?.pret()) { porte(); return voiler(); }
+    if (tele) { $.innerHTML = ETSTele.html(equipe.tele(), { demo, rendre, quitter: () => history.back() }); return ETSTele.apres($); }
     const y = $.querySelector('main')?.scrollTop || 0;
     const reglage = vue === 'reglages' || vue === 'moi';
     let corps = reglage ? reglages() : (espace.vues[vue] || espace.vues.home)(params);
     const nav = onglets(), actif = espace.onglet ? espace.onglet(vue) : vue === 'reglages' ? 'moi' : vue;
     $.innerHTML = `${demo ? '<div class="demo">Démonstration · données d’exemple, rien n’est envoyé</div>' : ''}<main class="${espace === equipe ? '' : 'client'}${vue === 'home' ? ' accueil' : ''}"><div class="col">${erreur ? `<p class="erreur" role="alert">${esc(erreur)}</p>` : ''}${corps}</div></main>
-      ${vue === 'home' ? `<button class="rond lune" aria-label="Repos des yeux" aria-pressed="${yeux}">${ic('lune')}</button>${espace === client ? '' : `<button class="rond paysage" aria-label="Fond d’écran">${ic('image')}</button>`}` : ''}
+      ${vue === 'home' ? `<button class="rond lune" aria-label="Repos des yeux" aria-pressed="${yeux}">${ic('lune')}</button>${espace === client ? '' : `<button class="rond paysage" aria-label="Fond d’écran">${ic('image')}</button><button class="rond tele-bouton" data-aller="tele" aria-label="Mode télé">${ic('tele')}</button>`}` : ''}
       <nav class="barre g" aria-label="Navigation">${nav.map(n => `<button data-aller="${n[0]}" class="${actif === n[0] ? 'on' : ''}"${actif === n[0] ? ' aria-current="page"' : ''}>${ic(n[1])}<span>${n[2]}</span></button>`).join('')}</nav>`;
     $.querySelector('main').scrollTop = y;
     const lune = $.querySelector('.rond.lune'), paysage = $.querySelector('.rond.paysage');
@@ -250,6 +254,7 @@
     if (go && moi) { const [v, ...p] = go.dataset.aller.split('/'); return aller(v, p.join('/') || null); }
     const b = e.target.closest('[data-a]'); if (!b) return;
     const { a, v } = b.dataset;
+    if (a === 'tele') return window.ETSTele?.clic(v);
     if (a === 'vers') { const f = $.querySelector('input[type=email]'); if (f) brouillonCo.email = f.value.trim(); connecte = v; erreur = ''; return rendre(); }
     if (a === 'demo') return faire(async () => entrer(window.ETSDemo.compte(v), true));
     if (a === 'icone') { ecrire('etsapp-icone', v); appliquerIcone(); return rendre(); }

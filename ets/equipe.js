@@ -281,12 +281,24 @@ window.ETSEquipe = A => {
       (ecrit ? plus('nouveau', t, 'Ajouter : ' + T[t].un) : '');
   }
 
+  /* Ce que le mode télé montre : les mêmes droits que les écrans du téléphone. */
+  function resumeTele() {
+    const t = auj(), fin = dans(6);
+    return {
+      prenom: String(moi.nom).split(' ')[0], horsLigne, euros,
+      passages: staff() ? cache.passages.filter(p => p.date >= t && p.date <= fin).map(p => ({ date: p.date, heure: p.heure, titre: p.titre, client: p.client, type: svc(p.type), qui: nomDe(p.personne_id), etat: p.done ? 'Terminé' : p.run ? 'En cours' : '' })) : null,
+      demandes: demandes ? demandes.filter(d => d.etat !== 'Traitée').map(d => ({ qui: nomDe(d.client_id), sujet: d.sujet, message: d.message, etat: d.etat })) : null,
+      alertes: droit('passages.tous') ? alertes().filter(a => a.regle !== 'Demandes des clients') : null,
+      devis: voitTable('devis') && tables.devis ? tables.devis.filter(d => d.etat === 'Envoyé').map(d => ({ client: d.client, objet: d.objet, brut: ttc(d), montant: euros(ttc(d)), envoye: court(d.envoye_le) })) : null
+    };
+  }
+
   /* ------------------------------------------------ écrans */
   const MODULES = [
     ['passages', 'tool', 'Interventions', staff], ['liste/materiel', 'mower', 'Parc matériel', () => voitTable('materiel')], ['liste/vehicules', 'truck', 'Véhicules', () => voitTable('vehicules')],
     ['liste/articles', 'box', 'Stocks', () => voitTable('articles')], ['liste/maintenances', 'gear', 'Maintenance', () => voitTable('maintenances')], ['equipe', 'team', 'Équipe', () => droit('personnes.lire')],
     ['finance', 'bank', 'Finance', () => voitTable('factures')], ['liste/documents', 'folder', 'Documents', () => voitTable('documents')], ['demandes', 'chat', 'Demandes', () => droit('clients.lire')],
-    ['annonces', 'bell', 'Annonces', () => true], ['eden', 'eden', 'Eden', () => droit('passages.tous')], ['automatisations', 'auto', 'Automatisations', () => droit('passages.tous')], ['reglages', 'user', 'Réglages', () => true]
+    ['annonces', 'bell', 'Annonces', () => true], ['eden', 'eden', 'Eden', () => droit('passages.tous')], ['automatisations', 'auto', 'Automatisations', () => droit('passages.tous')], ['tele', 'tele', 'Mode télé', () => true], ['reglages', 'user', 'Réglages', () => true]
   ];
   const vues = {
     home() {
@@ -476,7 +488,7 @@ window.ETSEquipe = A => {
 
   const ONGLETS = [['home', 'home', 'Accueil', () => true], ['clients', 'users', 'Clients', () => droit('clients.lire')], ['planning', 'cal', 'Planning', staff], ['devis', 'doc', 'Devis', () => voitTable('devis')], ['plus', 'more', 'Plus', () => true]];
   return {
-    vues, clic, apres, charger,
+    vues, clic, apres, charger, tele: resumeTele,
     pret: () => !!cache,
     empreinte: () => JSON.stringify([cache, tables, demandes, avis, coords]),
     onglets: () => ONGLETS.filter(o => o[3]()),
